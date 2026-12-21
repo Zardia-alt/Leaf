@@ -2,7 +2,7 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor zlib
 !include "MUI2.nsh"
-!define VER "1.8.1"
+!define VER "1.9.0"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LeafMarkdownViewer"
 Name "$(AppTitle)"
 OutFile "Leaf-Setup-${VER}.exe"

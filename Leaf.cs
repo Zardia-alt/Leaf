@@ -5,12 +5,61 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
-[assembly:System.Reflection.AssemblyVersion("1.8.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.9.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Leaf")]
 [assembly:System.Reflection.AssemblyTitle("Leaf 문서 뷰어")]
 class Leaf : Form {
  readonly WebView2 web=new WebView2();
- bool dirty, english;
+ bool dirty, english, saving;
+ string ChooseFile(string name){
+  using(var dialog=new SaveFileDialog()){
+   dialog.Title=Local("Leaf · 내보내기","Leaf · Export");
+   dialog.FileName=Path.GetFileName(name);
+   var ext=Path.GetExtension(dialog.FileName).TrimStart('.');
+   dialog.DefaultExt=ext;
+   dialog.Filter=ext.ToUpperInvariant()+" (*."+ext+")|*."+ext;
+   dialog.RestoreDirectory=true;
+   return dialog.ShowDialog(this)==DialogResult.OK?dialog.FileName:null;
+  }
+ }
+ void ExportStatus(string status,string detail){
+  if(!IsDisposed&&!web.IsDisposed)web.CoreWebView2.PostWebMessageAsString("export:"+status+"\n"+detail);
+ }
+ async void SavePdf(string name){
+  try{
+   var path=ChooseFile(name);
+   if(path==null){ExportStatus("cancel","");return;}
+   ExportStatus("saving",path);
+   if(!await web.CoreWebView2.PrintToPdfAsync(path))throw new IOException(Local("PDF 생성 실패","Could not create PDF"));
+   ExportStatus("done",path);
+  }catch(Exception ex){ExportStatus("error",ex.Message);}
+  finally{saving=false;}
+ }
+ void SaveDownload(object sender,CoreWebView2DownloadStartingEventArgs e){
+  e.Handled=true;
+  var op=e.DownloadOperation;
+  if(saving||!op.Uri.StartsWith("blob:",StringComparison.Ordinal)){e.Cancel=true;return;}
+  saving=true;
+  var defer=e.GetDeferral();
+  BeginInvoke(new Action(delegate{
+   try{
+    var path=ChooseFile(e.ResultFilePath);
+    if(path==null){e.Cancel=true;saving=false;ExportStatus("cancel","");return;}
+    e.ResultFilePath=path;
+    ExportStatus("saving",path);
+    EventHandler<object> changed=null;
+    changed=(s,args)=>{
+     if(op.State==CoreWebView2DownloadState.InProgress)return;
+     op.StateChanged-=changed;
+     saving=false;
+     if(op.State==CoreWebView2DownloadState.Completed)ExportStatus("done",op.ResultFilePath);
+     else ExportStatus("error",op.InterruptReason.ToString());
+    };
+    op.StateChanged+=changed;
+   }catch(Exception ex){e.Cancel=true;saving=false;ExportStatus("error",ex.Message);}
+   finally{defer.Complete();}
+  }));
+ }
  string Local(string ko,string en){return english?en:ko;}
  void SetLanguage(bool useEnglish){
   try{
@@ -63,7 +112,7 @@ class Leaf : Form {
   FormClosed+=(s,e)=>SaveWindow();
   Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   web.Dock=DockStyle.Fill;Controls.Add(web);
-  FormClosing+=(s,e)=>{if(dirty && MessageBox.Show(this,Local("저장하지 않은 변경 사항을 버리고 종료할까요?","Discard unsaved changes and quit?"),"Leaf",MessageBoxButtons.YesNo)!=DialogResult.Yes)e.Cancel=true;};
+  FormClosing+=(s,e)=>{if(saving){e.Cancel=true;return;}if(dirty && MessageBox.Show(this,Local("저장하지 않은 변경 사항을 버리고 종료할까요?","Discard unsaved changes and quit?"),"Leaf",MessageBoxButtons.YesNo)!=DialogResult.Yes)e.Cancel=true;};
   Shown+=async delegate {
    try{
     var folder=AppDomain.CurrentDomain.BaseDirectory;
@@ -75,9 +124,22 @@ class Leaf : Form {
     await core.AddScriptToExecuteOnDocumentCreatedAsync("window.leafLanguage='"+(english?"en":"ko")+"';");
     core.NavigationStarting+=(s,e)=>{if(e.Uri!=uri.AbsoluteUri||dirty)e.Cancel=true;};
     core.DocumentTitleChanged+=(s,e)=>Text=core.DocumentTitle;
+    core.PermissionRequested+=(s,e)=>{
+     if(e.PermissionKind==CoreWebView2PermissionKind.MultipleAutomaticDownloads&&core.Source==uri.AbsoluteUri){
+      // Each download still requires confirmation in the Leaf save dialog.
+      e.SavesInProfile=false;
+      e.State=CoreWebView2PermissionState.Allow;
+     }
+    };
+    core.DownloadStarting+=SaveDownload;
     core.WebMessageReceived+=(s,e)=>{
      if(e.Source!=uri.AbsoluteUri)return;
      string status=e.TryGetWebMessageAsString();
+     if(status.StartsWith("pdf:")&&!saving){
+      saving=true;
+      BeginInvoke(new Action(()=>SavePdf(status.Substring(4))));
+      return;
+     }
      if(status=="lang:ko"||status=="lang:en"){SetLanguage(status=="lang:en");return;}
      if(status=="dirty"||status=="clean"){dirty=status=="dirty";return;}
      if(status!="ready"||args.Length==0)return;

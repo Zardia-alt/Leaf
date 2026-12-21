@@ -16,7 +16,7 @@ Choose **English** or **한국어** when setup starts. To switch later, open the
 
 1. Download the unsigned Leaf-Setup EXE from [Releases](https://github.com/Zardia-alt/Leaf/releases/latest). Install [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if needed. Setup adds Leaf to Open With and keeps your default apps.
 2. Drop a file into the window or press **Ctrl+O**. Choose **보기** (preview), **분할** (split) or **편집** (edit). Pin or resize the outline to navigate headings.
-3. Press **Ctrl+S** to export. For PDF, choose a PDF printer in the print dialog.
+3. Press **Ctrl+S** to export. In the Windows app, choose a destination in Leaf’s save dialog. Leaf shows the saved path when the export finishes, including PDF.
 
 ### Formats and limitations
 
@@ -37,7 +37,7 @@ Leaf에서 마크다운을 편집하면서 미리보기를 확인하고, 한글 
 1. [릴리스](https://github.com/Zardia-alt/Leaf/releases/latest)의 Assets에서 Leaf-Setup으로 시작하는 EXE를 받으세요. Windows x64와 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)이 필요합니다. 설치 파일에는 코드 서명이 없습니다.
 2. 설치 후 파일을 창에 끌어 놓거나 **Ctrl+O**로 여세요. 설치 프로그램은 연결 프로그램 목록에 Leaf를 추가하며 기본 앱은 변경하지 않습니다.
 3. **보기 · 분할 · 편집**으로 화면을 바꾸세요. 왼쪽 목차는 고정하거나 너비를 조절할 수 있습니다.
-4. **Ctrl+S**로 내보내기를 열고 형식을 선택하세요. PDF는 인쇄 창에서 PDF 프린터를 선택합니다.
+4. **Ctrl+S**로 내보내기를 열고 형식을 선택하세요. Windows 앱에서는 PDF를 포함한 모든 형식을 Leaf 저장 창에서 저장합니다. 저장이 끝나면 파일 경로가 표시됩니다.
 
 ### 지원 범위
 

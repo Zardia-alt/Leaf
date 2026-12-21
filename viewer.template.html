@@ -185,7 +185,7 @@ dialog input{color:var(--ink);background:var(--panel)}
 #exportProgress>div{display:flex;align-items:center;gap:9px}
 #exportProgress svg,#exportPercent{color:var(--accent)}
 #exportPercent{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
-#exportFile{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:8px;color:var(--dim);font-size:13px}
+#exportFile{display:block;overflow-wrap:anywhere;max-height:6em;overflow:auto;margin-top:8px;color:var(--dim);font-size:13px}
 #exportBar{appearance:none;display:block;width:100%;height:6px;margin-top:12px;border:none;overflow:hidden;border-radius:8px;background:var(--tint)}
 #exportBar::-webkit-progress-bar{background:var(--tint)}
 #exportBar::-webkit-progress-value{background:var(--accent);border-radius:8px}
@@ -319,6 +319,10 @@ const english={
  "이미지를 생성할 수 없습니다.": "Could not generate image.",
  "문서가 변경되었습니다. 다시 내보내세요.": "Document changed. Please export again.",
  "저장할 표가 없습니다.": "No tables to export.",
+ "저장 위치 선택": "Choose where to save",
+ "저장 중": "Saving",
+ "저장 완료": "Saved",
+ "저장 취소": "Save cancelled",
  "파일 생성 완료": "File created",
  "저장 실패: ": "Export failed: ",
  "한글 문서 구조 오류": "Invalid HWPX structure",
@@ -590,6 +594,29 @@ for(const [id,d] of [['#minus',-10],['#plus',10]])$(id).onclick=()=>{
 }
 const exportBox=$('#exportProgress'),meter=$('#exportBar')
 let exportTimer
+function saveInLeaf(start){
+ const host=window.chrome.webview
+ reportExport(tr('저장 위치 선택'))
+ return new Promise((resolve,reject)=>{
+  function receive(e){
+   if(typeof e.data!=='string'||!e.data.startsWith('export:'))return
+   const [status,detail]=e.data.split('\n')
+   if(status==='export:saving'){reportExport(tr('저장 중'));return}
+   host.removeEventListener('message',receive)
+   if(status==='export:error'){reject(Error(detail));return}
+   if(status==='export:done'){
+    $('#exportFile').textContent=$('#exportFile').title=detail
+    reportExport(tr('저장 완료'),100)
+   }else{
+    reportExport(tr('저장 취소'),0)
+    $('#exportPercent').textContent=''
+   }
+   resolve()
+  }
+  host.addEventListener('message',receive)
+  try{start()}catch(error){host.removeEventListener('message',receive);reject(error)}
+ })
+}
 function reportExport(stage,value){
  const label=$('#exportStage')
  if(label.textContent!==stage)label.textContent=stage
@@ -616,7 +643,7 @@ function paintExport(){
  return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
 }
 const formats=[
- ['문서',[['한글','.hwpx'],['Word','.docx'],['서식 텍스트','.rtf'],['인쇄 / PDF','.pdf']]],
+ ['문서',[['한글','.hwpx'],['Word','.docx'],['서식 텍스트','.rtf'],[window.chrome?.webview?'PDF':'인쇄 / PDF','.pdf']]],
  ['웹 · 전자책 · 텍스트',[['웹 문서','.html'],['전자책','.epub'],['마크다운','.md'],['일반 텍스트','.txt']]],
  ['이미지',[['PNG','.png'],['JPEG','.jpg'],['WebP','.webp']]],
  ['표 · 데이터',[['Excel','.xlsx'],['쉼표 구분','.csv'],['탭 구분','.tsv'],['문서 데이터','.json']]]
@@ -813,6 +840,10 @@ for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
  if(original!==src.value||originalName!==name)throw Error(tr('문서가 변경되었습니다. 다시 내보내세요.'))
  render()
  if(ext==='.pdf'){
+  if(window.chrome?.webview){
+   await saveInLeaf(()=>window.chrome.webview.postMessage('pdf:'+base+ext))
+   return
+  }
   const oldTitle=document.title
   try{document.title=base;window.print()}finally{document.title=oldTitle;exportBox.hidden=true}
   return
@@ -843,6 +874,10 @@ for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([content],{type:content instanceof Uint8Array?'application/octet-stream':ext==='.html'?'text/html':'text/plain;charset=utf-8'}));a.download=base+ext
  $('#exportFile').textContent=$('#exportFile').title=a.download
+ if(window.chrome?.webview){
+  try{await saveInLeaf(()=>a.click())}finally{URL.revokeObjectURL(a.href)}
+  return
+ }
  reportExport(tr('파일 생성 완료'),100)
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }catch(e){exportBox.hidden=true;alert(tr('저장 실패: ')+e.message)}finally{endExport()}
@@ -1057,11 +1092,14 @@ if(window.chrome?.webview){
  const sync=()=>{if(lastDirty!==dirty){lastDirty=dirty;host.postMessage(dirty?'dirty':'clean')}}
  src.addEventListener('input',sync)
  new MutationObserver(sync).observe($('#filename'),{childList:true})
- host.addEventListener('message',e=>{
+ function receiveFile(e){
+  if(e.data.startsWith('export:'))return
+  host.removeEventListener('message',receiveFile)
   const [filename,data]=e.data.split('\n')
   const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))
   loadFile(new File([bytes],filename))
- },{once:true})
+ }
+ host.addEventListener('message',receiveFile)
  host.postMessage('ready')
 }
 </script></html>
