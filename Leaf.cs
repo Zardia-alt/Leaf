@@ -5,7 +5,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
-[assembly:System.Reflection.AssemblyVersion("1.8.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.8.1.0")]
 [assembly:System.Reflection.AssemblyProduct("Leaf")]
 [assembly:System.Reflection.AssemblyTitle("Leaf 문서 뷰어")]
 class Leaf : Form {

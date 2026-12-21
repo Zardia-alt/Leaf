@@ -2,7 +2,7 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor zlib
 !include "MUI2.nsh"
-!define VER "1.8.0"
+!define VER "1.8.1"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LeafMarkdownViewer"
 Name "$(AppTitle)"
 OutFile "Leaf-Setup-${VER}.exe"
@@ -15,8 +15,8 @@ Var OldDir
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Language"
 !define MUI_LANGDLL_ALWAYSSHOW
 !define MUI_LANGDLL_ALLLANGUAGES
-!define MUI_LANGDLL_WINDOWTITLE "Leaf · 언어 선택 / Language"
-!define MUI_LANGDLL_INFO "언어를 선택하세요. / Choose a language."
+!define MUI_LANGDLL_WINDOWTITLE "Leaf · Language / 언어 선택"
+!define MUI_LANGDLL_INFO "Choose a language. / 언어를 선택하세요."
 !define MUI_ICON "Leaf.ico"
 !define MUI_UNICON "Leaf.ico"
 !define MUI_WELCOMEPAGE_TEXT "$(WelcomeText)"
@@ -31,8 +31,8 @@ Var OldDir
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "Korean"
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Korean"
 LicenseLangString LeafTerms ${LANG_KOREAN} "license.txt"
 LicenseLangString LeafTerms ${LANG_ENGLISH} "license.en.txt"
 LangString AppTitle ${LANG_KOREAN} "Leaf 문서 뷰어"
