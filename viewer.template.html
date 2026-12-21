@@ -1,0 +1,898 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Leaf</title>
+<style>
+*{box-sizing:border-box}body{--bg:white;--panel:#f7f8fb;--ink:#232737;--dim:#616779;--line:#e4e6ed;--accent:#5743c5;--tint:#edeafd;margin:0;color:var(--ink);background:var(--bg);font:14px "Segoe UI","Malgun Gothic",sans-serif}
+article{max-width:810px;margin:auto;padding:40px 38px 90px;line-height:1.85;font-size:16px;overflow-wrap:anywhere}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.4;scroll-margin:30px}h1{font-size:2.15em;margin:0 0 .4em}h2{font-size:1.46em;margin:1.6em 0 .6em}h1+p{color:var(--dim);margin-top:0}img{max-width:100%;border-radius:13px;display:block}blockquote{margin:24px 0;background:var(--panel);border-left:4px solid var(--accent);padding:13px 20px;border-radius:0 8px 8px 0}blockquote p{margin:0}pre,code,th{background:var(--panel)}pre{overflow:auto;padding:16px}code{padding:3px}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:8px 14px;text-align:left}a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line)}
+</style><style>
+@media screen{body.dark{--bg:#1a1c25;--panel:#222530;--ink:#f3f3fa;--dim:#b9bed0;--line:#383b4b;--accent:#c2b6ff;--tint:#393354;color-scheme:dark}}
+body{display:flex;flex-direction:column;height:100dvh}header,footer,button,.group,.brand{display:flex;align-items:center;gap:8px}header,footer{padding:0 18px;border-bottom:1px solid var(--line);min-height:70px}footer{border-top:1px solid var(--line);min-height:42px;color:var(--dim);font-size:12px;gap:12px}.brand{font:bold 23px Segoe UI,sans-serif;letter-spacing:-1px;margin-right:15px}.brand svg{stroke:none;width:34px;height:34px}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;justify-content:center;min-height:44px;min-width:44px;border-radius:8px;white-space:nowrap;padding:0 12px;transition:background .15s}button:hover,.group{background:var(--panel)}button:focus-visible{outline:2px solid var(--accent)}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.group{border-radius:10px;padding:4px;gap:2px;color:var(--dim);margin:auto}.group button{min-height:36px}.group button:hover{color:var(--accent)}[aria-pressed=true]{background:var(--bg);color:var(--accent);box-shadow:0 1px 5px #26224420;font-weight:600}
+#save{background:#604bd6;color:white;padding:0 17px}#save:hover{background:#503aba}#open{border:1px solid var(--line)}#filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:19vw}main{display:flex;flex:1;min-height:0;position:relative}aside{background:var(--panel);width:254px;flex:none;border-right:1px solid var(--line);overflow:auto;padding:24px 14px}aside strong{display:flex;gap:10px;align-items:center;margin:0 11px 17px}nav button{width:100%;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}nav button:hover,nav .current{background:var(--tint);color:var(--accent)}nav .current{font-weight:bold}nav small{margin-right:10px;font:12px Consolas,monospace}
+textarea,section{flex:1;min-width:0;overflow:auto}textarea{resize:none;background:var(--bg);color:inherit;border:none;border-right:1px solid var(--line);font:16px/1.8 Consolas,monospace;padding:30px;outline-offset:-3px}footer button{min-height:38px}#stats{margin-right:auto}dialog{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:16px;width:min(360px,94vw);padding:22px}dialog::backdrop{background:#10142b55}dialog button{width:100%;justify-content:space-between}dialog strong{font-size:18px}dialog input{width:100%;padding:10px;margin:7px 0 14px;border:1px solid var(--line);border-radius:6px;font:inherit}#closeBtn{float:right;width:44px;margin-top:-10px}[hidden]{display:none!important}
+@media(max-width:1000px){aside{position:absolute;inset:0 auto 0 0;z-index:1;box-shadow:6px 0 24px #0001}header{padding:0 8px;gap:3px}.brand{margin-right:0}.group button{padding:0 7px}#filename{max-width:13vw}}
+@media(max-width:790px){header{flex-wrap:wrap;padding:6px;min-height:108px}.group{order:8;flex-basis:100%;justify-content:center}.group button{flex:1}.brand span,#fileIcon,footer span.extra{display:none}#filename{max-width:26vw;margin-right:auto}#open,#save{padding:0 8px}article{padding:24px 18px}footer{gap:1px;padding:0 6px}main{flex-direction:column}textarea{min-height:0;border-bottom:1px solid var(--line)}}
+@media(max-width:500px){#open span{display:none}#filename{max-width:16vw}.brand{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media print{header,aside,footer,textarea,dialog,#start{display:none!important}body,main,section,section[hidden]{display:block!important;height:auto;overflow:visible}article{padding:0;font-size:11pt!important}pre{white-space:pre-wrap}h1,h2,h3{break-after:avoid}tr,img{break-inside:avoid}}
+aside{width:var(--toc-width,254px);padding-top:0}
+aside strong{position:sticky;top:0;background:var(--panel);margin:0 0 8px;padding:10px 0 4px 10px}
+#collapse{margin-left:auto}
+#collapse:hover,#toggle[aria-expanded=false]{background:var(--tint);color:var(--accent)}
+#grip{position:absolute;z-index:2;top:0;bottom:0;left:calc(var(--toc-width,254px) - 1px);width:11px;cursor:col-resize;touch-action:none;user-select:none}
+#grip::before,#grip::after{content:"";position:absolute;left:0;background:var(--line)}
+#grip::before{width:2px;inset-block:0}
+#grip::after{width:4px;height:44px;top:calc(50% - 22px);border-radius:4px;background:var(--dim)}
+#grip:is(:hover,:focus-visible,.moving)::before,#grip:is(:hover,:focus-visible,.moving)::after{background:var(--accent)}
+#grip.moving{cursor:col-resize}
+aside[hidden]+#grip{display:none}
+@media print{#grip{display:none}}
+@media screen{
+ header{gap:8px;padding:0 18px;min-height:68px}
+ .brand{padding-right:18px;border-right:1px solid var(--line);margin:0;font-size:21px}
+ .brand svg{stroke:none;width:31px;height:31px}
+ #filename{max-width:none;flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:-.025em}
+ #fileIcon{color:var(--accent);line-height:0}
+ #toggle,#theme,#newDoc{color:var(--dim);padding:0}
+ #toggle[aria-expanded=false]{background:transparent;color:var(--dim)}
+ #toggle:hover,#theme:hover,#newDoc:hover{background:var(--tint);color:var(--accent)}
+ .group{margin:0;flex:none;background:var(--panel);border:1px solid var(--line);padding:3px}
+ .group{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;isolation:isolate}
+ .group::before{content:"";grid-area:1/1;align-self:stretch;border-radius:8px;background:var(--bg);box-shadow:0 1px 4px #29215824,inset 0 0 0 1px var(--line);pointer-events:none;transform:translateX(calc(var(--mode,0) * (100% + 2px)))}
+ .group button{grid-row:1;z-index:1;padding:0 13px;gap:6px;background:transparent;box-shadow:none}
+ .group button:first-child{grid-column:1}
+ .group button:nth-child(2){grid-column:2}
+ .group button:last-child{grid-column:3}
+ @media(prefers-reduced-motion:no-preference){
+  .group::before{transition:transform 220ms cubic-bezier(.22,.75,.25,1)}
+  .group button{transition:color 140ms ease}
+ }
+ .actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:1;min-width:max-content}
+ #open,#save{min-height:40px;padding:0 14px;font-weight:600}
+ #theme{box-shadow:none}
+ main{background:var(--panel)}
+ section{container-type:inline-size;scrollbar-color:var(--dim) transparent;scrollbar-width:thin}
+ article:not(:empty){background:var(--bg);max-width:860px;width:calc(100% - 48px);margin:22px auto;padding:38px 48px 76px;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 6px #19143b06;word-break:keep-all;overflow-wrap:anywhere}
+ article:empty{padding:0}
+ article h1{font-size:2em;font-weight:700;letter-spacing:-.045em;text-wrap:balance}
+ article blockquote{margin:20px 0;padding:16px 20px;border-left-width:3px;background:color-mix(in srgb,var(--accent) 5%,var(--bg))}
+ article blockquote p+p{margin-top:.6em}
+ article li+li{margin-top:.3em}
+ article pre{padding:18px;border-radius:8px;border:1px solid var(--line)}
+ article code{font: .92em/1.65 Consolas,monospace}
+ article :not(pre)>code{color:var(--accent);border-radius:4px;padding:2px 5px}
+ article table{word-break:normal}
+ aside{background:var(--bg)}
+ aside strong{background:var(--bg)}
+ nav button:hover{background:var(--panel)}
+ footer{background:var(--bg);min-height:40px;padding:0 16px;font-size:13px;gap:6px}
+ footer .extra{border-right:1px solid var(--line);padding-right:16px}
+ #zoom{min-width:46px;text-align:center;font-weight:600}
+ #minus,#plus{font-size:18px}
+ @container (max-width:740px){
+  article:not(:empty){margin:0;width:100%;border:0;border-radius:0;padding:26px clamp(16px,5cqw,34px) 60px;min-height:100%}
+  article h1{font-size:1.65em}
+  article blockquote{padding:12px 14px}
+ }
+}
+@media screen and (max-width:1100px){
+ header{padding:0 12px;gap:6px}
+ .brand{padding-right:12px}
+ .group button{padding:0 10px}
+ .actions{flex:0 0 auto;gap:5px;margin-left:12px}
+ #open,#save{padding:0 11px}
+}
+@media screen and (max-width:920px){.brand span,#fileIcon{display:none}.actions{margin-left:0}}
+@media screen and (max-width:790px){
+ header{min-height:106px;padding:6px 10px;gap:4px}
+ .group{flex-basis:100%}
+ .actions{gap:3px}
+ footer{padding:0 6px;gap:2px}
+}
+@media screen and (max-width:560px){
+ .brand,#open span,#save span{display:none}
+ #open,#save{padding:0;min-width:40px}
+ header{padding-inline:5px}
+ .actions{gap:1px}
+}
+@media screen{
+ #toggle{order:-1;margin-right:2px}
+ #toggle[aria-expanded=true]{background:var(--tint);color:var(--accent);box-shadow:none}
+ #shade{position:absolute;inset:0;background:rgb(16 20 43 / 28%);z-index:1}
+ #toc{position:absolute;inset:0 auto 0 0;z-index:2;box-shadow:8px 0 28px #10142b1a;overscroll-behavior:contain;scrollbar-width:thin}
+ #toc strong{z-index:1;padding:10px 0 6px 10px;margin:0;font-size:15px}
+ #toc strong svg{color:var(--accent)}
+ #drawerFile{margin:0 10px 12px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+ #toc nav button{white-space:normal;word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere;line-height:1.55;padding-block:10px}
+ #grip{z-index:3}
+ @media(prefers-reduced-motion:no-preference){
+  #toc,#grip{transition:transform .19s ease-out}
+  #shade{transition:opacity .19s ease-out}
+  @starting-style{
+   #toc,#grip{transform:translateX(calc(-1 * var(--toc-width) - 12px))}
+   #shade{opacity:0}
+  }
+ }
+}
+@media print{#shade{display:none}}
+@media screen{
+ #modes{display:flex;align-items:center;flex:none;gap:2px}
+ #toc strong button{min-width:36px;min-height:38px;padding:0;color:var(--dim)}
+ #toc .pin[aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:none}
+ .pin[aria-pressed=true] svg{transform:rotate(-45deg)}
+ #toc strong{gap:4px;padding-left:4px;white-space:nowrap}
+ #pinToc{margin-left:auto}
+ #collapse{margin-left:0}
+ main.docked #toc{position:relative;inset:auto;box-shadow:none}
+ main.docked #toc,main.docked #grip{transition:none}
+ main.docked #grip{width:7px}
+}
+@media screen and (max-width:1020px){.brand span,#fileIcon{display:none}}
+@media screen and (max-width:870px){#open span{display:none}.group button{padding:0 6px}}
+@media screen and (max-width:790px){
+ #modes{order:8;flex-basis:100%;justify-content:center}
+ #modes .group{flex:1;order:0}
+ #modes .group button{padding:0 3px;gap:4px}
+}
+@media screen and (max-width:360px){#modes .group svg{display:none}}
+#dropZone{position:fixed;inset:0;display:grid;place-items:center;z-index:12;visibility:hidden;opacity:0;pointer-events:none;background:rgb(16 20 43 / 20%);backdrop-filter:blur(3px)}
+#dropZone[data-state]{visibility:visible;opacity:1}
+.dropPanel{width:min(356px,92vw);padding:10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 42px #15123624;text-align:center}
+.dropBox{display:flex;flex-direction:column;align-items:center;gap:9px;padding:clamp(12px,4vh,26px) 8px;border:1px solid transparent;border-radius:10px}
+#dropZone[data-state=drag] .dropBox{border:1px dashed color-mix(in srgb,var(--accent) 58%,var(--line));background:color-mix(in srgb,var(--tint) 42%,var(--bg))}
+.dropBox svg{width:46px;height:46px;padding:10px;border-radius:14px;color:var(--accent);background:var(--tint);margin-bottom:5px}
+#dropName{font-size:13px;color:var(--dim);max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dropTrack{height:4px;width:72%;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+#dropZone[data-state=drag] .dropTrack{display:none}
+.dropTrack:before{content:"";display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(.14)}
+#dropTitle{font-size:18px;letter-spacing:-.035em}
+#dropCheck,#dropZone[data-state=done] #dropArrow{display:none}
+#dropZone[data-state=done] #dropCheck{display:block}
+#dropZone[data-state=done] .dropTrack:before{transform:scaleX(1)}
+#dropZone[data-state=loading] .dropTrack:before{transform:scaleX(.55)}
+@media(prefers-reduced-motion:no-preference){
+ #dropZone{transition:opacity .16s,visibility .16s}
+ #dropZone[data-state] .dropPanel{animation:cardIn .22s ease-out}
+ #dropZone[data-state=drag] #dropArrow{animation:cardArrow .85s ease-in-out infinite alternate}
+ #dropZone[data-state=loading] .dropTrack:before{animation:cardLoad .85s ease-in-out infinite}
+ #dropZone[data-state=done] .dropTrack:before{animation:cardFill .32s ease-out}
+ #dropZone[data-state=done] #dropCheck{stroke-dasharray:24;animation:cardCheck .3s .16s ease-out backwards}
+ @keyframes cardIn{from{opacity:0;transform:translateY(9px) scale(.96)}}
+ @keyframes cardArrow{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+ @keyframes cardLoad{from{transform:translateX(-55%) scaleX(.55)}to{transform:translateX(100%) scaleX(.55)}}
+ @keyframes cardFill{from{transform:scaleX(.14)}}
+ @keyframes cardCheck{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+}
+@media print{#dropZone{display:none}}
+#start{text-align:center;padding:5vh 16px;color:var(--dim)}#start h2{color:var(--ink)}#browse{background:var(--accent);color:var(--bg);margin:24px auto;padding:0 28px}dialog{max-height:90dvh;overflow:auto}
+dialog{width:min(590px,95vw);padding:22px 24px}
+dialog fieldset{border:0;padding:0;margin:0 0 15px;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+dialog legend{font-size:13px;color:var(--dim);font-weight:600;padding:0 0 7px}
+dialog fieldset button{border:1px solid var(--line);padding:0 12px;min-width:0}
+dialog fieldset button:hover:not(:disabled){background:var(--tint);border-color:var(--accent)}
+dialog fieldset button:disabled{opacity:.5;cursor:not-allowed}
+dialog fieldset b{font:600 13px Consolas,monospace;color:var(--accent)}
+dialog p{margin:12px 0 0}
+dialog input{color:var(--ink);background:var(--panel)}
+#formatNote{display:block;font-size:12px;color:var(--dim);line-height:1.6}
+#save:disabled{cursor:progress;opacity:.7}
+@media(max-width:465px){dialog{padding:16px}dialog fieldset{grid-template-columns:1fr}}
+@media(min-width:760px){
+ dialog{width:min(800px,96vw)}
+ dialog fieldset{grid-template-columns:repeat(4,minmax(0,1fr))}
+ dialog fieldset button{padding:0 10px;gap:4px}
+}
+#exportProgress{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;width:min(370px,92vw);padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 8px 34px #16133826;pointer-events:none}
+#exportProgress>div{display:flex;align-items:center;gap:9px}
+#exportProgress svg,#exportPercent{color:var(--accent)}
+#exportPercent{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+#exportFile{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:8px;color:var(--dim);font-size:13px}
+#exportBar{appearance:none;display:block;width:100%;height:6px;margin-top:12px;border:none;overflow:hidden;border-radius:8px;background:var(--tint)}
+#exportBar::-webkit-progress-bar{background:var(--tint)}
+#exportBar::-webkit-progress-value{background:var(--accent);border-radius:8px}
+#exportBar:indeterminate::-webkit-progress-bar{background:linear-gradient(90deg,var(--tint) 20%,var(--accent) 50%,var(--tint) 80%) center/200% 100%}
+@media(prefers-reduced-motion:no-preference){
+ #exportBar:indeterminate::-webkit-progress-bar{animation:exportSweep 1.1s ease-in-out infinite alternate}
+ #exportBar::-webkit-progress-value{transition:width .15s ease-out}
+ @keyframes exportSweep{from{background-position:100% 0}to{background-position:0 0}}
+}
+@media print{#exportProgress{display:none}}
+</style>
+<header><div class=brand><svg viewBox="0 0 36 36" stroke="none"><rect width="36" height="36" rx="10" fill="#604bd6"/><path fill="white" d="M8 25Q5 8 28 7Q29 29 12 27L24 13Z"/></svg><span>Leaf</span></div>
+<button id=toggle aria-controls=toc aria-label="목차 전환" data-i="M3 5h18M3 12h18M3 19h18"></button><span id=fileIcon data-i="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h6"></span><b id=filename></b>
+<div id=modes><div id=tabs class=group role=group aria-label="문서 보기 모드"><button data-i="M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0">보기</button><button data-i="M3 4h18v16H3z M12 4v16">분할</button><button data-i="M4 16L17 3l4 4-13 13-5 1z M14 6l4 4">편집</button></div></div>
+<div class=actions><button id=theme aria-label="다크 모드" data-i="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"></button><button id=newDoc aria-label="새 문서" data-i="M4 12h16 M12 4v16"></button><button id=open aria-label="파일 열기" data-i="M3 19V5h7l2 3h8v3 M3 19l3-8h16l-3 8z"><span>열기</span></button><button id=save aria-label="내보내기" data-i="M12 3v12m-5-5 5 5 5-5 M3 16v5h18v-5"><span>내보내기</span></button></div></header>
+<main><div id=shade hidden aria-hidden=true></div><aside hidden id=toc aria-label="문서 목차"><strong data-i="M3 5h18M3 12h12M3 19h15">문서 목차<button class=pin data-i="M15 3l6 6-3 1-5 5-1 5-8-8 5-1 5-5z M8 16l-6 6" id=pinToc aria-label="목차 고정"></button><button id=collapse aria-label="목차 닫기" title="목차 닫기" data-i="M6 6l12 12M18 6L6 18"></button></strong><div id=drawerFile></div><nav aria-label="제목으로 이동"></nav></aside><div id=grip role=separator aria-label="목차 폭 조절" aria-orientation=vertical aria-controls=toc tabindex=0 title="드래그 또는 좌우 방향키로 폭 조절 · 두 번 클릭하면 초기화"></div><textarea hidden aria-label="마크다운 원문" spellcheck=false></textarea><section tabindex=0 aria-label="미리보기"><article></article><div id=start><h2>문서를 열어 보세요</h2><p>파일을 여기에 끌어 놓거나 선택하세요.</p><button id=browse>파일 선택</button><p>한글 HWP · HWPX　 Word DOCX　 MD · TXT</p><small>한글과 Word 문서는 본문 중심으로 변환됩니다.</small><p><small>본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</small></p></div></section></main>
+<footer><span id=stats></span><span class=extra>UTF-8　 ·　 Markdown</span><button id=minus aria-label="축소">−</button><span id=zoom>100%</span><button id=plus aria-label="확대">＋</button></footer>
+<input hidden type=file accept=".md,.markdown,.txt,.mdown,.hwp,.hwpx,.docx" id=picker>
+<dialog aria-label="내보내기"><button id=closeBtn aria-label="닫기">✕</button><strong>내보내기</strong><p><label>파일 이름<input id=base required></label></p></dialog>
+<div id="dropZone" role="status">
+ <div class="dropPanel">
+  <div class="dropBox">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path id="dropArrow" d="M12 4v14m-6-6 6 6 6-6"/><path id="dropCheck" d="M5 12l5 5L19 7"/></svg>
+   <strong id="dropTitle"></strong>
+   <span id="dropName"></span>
+   <div class="dropTrack"></div>
+  </div>
+ </div>
+</div>
+<div id=exportProgress hidden><div data-i="M12 3v12m-5-5 5 5 5-5 M3 16v5h18v-5"><strong id=exportStage role=status></strong><span id=exportPercent></span></div><progress id=exportBar max=100 aria-labelledby=exportStage></progress><span id=exportFile></span></div>
+<script>LIBRARY</script>
+<script>
+const $=q=>document.querySelector(q), src=$('textarea'), view=$('section'), doc=$('article'), side=$('aside'), nav=$('nav'), modal=$('dialog'), parser=markdownit({html:false})
+let name='새 문서.md', dirty=false, scale=100, request=0, frame, headings=[]
+for(const el of document.querySelectorAll('[data-i]')){
+ el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+el.dataset.i+'"/></svg>')
+ if(el.ariaLabel) el.title=el.ariaLabel
+}
+const grip=$('#grip'),toggle=$('#toggle'),compact=matchMedia('(max-width:1000px)')
+const prefKey='leaf.toc.'
+function pref(key,value){
+ try{
+  if(value===undefined)return localStorage.getItem(prefKey+key)
+  localStorage.setItem(prefKey+key,String(value))
+ }catch(error){console.warn('목차 설정 저장소 접근 실패',error.name)}
+}
+const narrow=matchMedia('(max-width:640px)')
+let pinned=pref('pinned')==='true'
+const docked=()=>pinned&&!narrow.matches
+function updatePin(el,on,label){
+ el.setAttribute('aria-pressed',on)
+ el.title=el.ariaLabel=label+(on?' 고정 해제':' 고정')
+}
+let preferred=Number(pref('width'))||254,drag=null
+function resizeToc(width,save=false){
+ const max=Math.max(120,Math.min(720,innerWidth-(docked()?390:32)))
+ const min=Math.min(190,max)
+ const current=Math.round(Math.min(max,Math.max(min,width)))
+ $('main').style.setProperty('--toc-width',current+'px')
+ grip.setAttribute('aria-valuemin',min)
+ grip.setAttribute('aria-valuemax',max)
+ grip.setAttribute('aria-valuenow',current)
+ grip.setAttribute('aria-valuetext',current+'픽셀')
+ if(save){preferred=current;pref('width',current)}
+}
+function stopDrag(commit){
+ if(!drag)return
+ const id=drag.id
+ drag=null
+ grip.classList.remove('moving')
+ if(grip.hasPointerCapture(id))grip.releasePointerCapture(id)
+ resizeToc(commit?Number(grip.ariaValueNow):preferred,commit)
+}
+function sidebar(show,save=false){
+ stopDrag(false)
+ const returnFocus=!show&&(side.contains(document.activeElement)||document.activeElement===grip)
+ side.hidden=!show
+ const overlay=show&&!docked()
+ $('main').classList.toggle('docked',docked())
+ $('#shade').hidden=!overlay
+ src.inert=view.inert=overlay
+ $('#pinToc').hidden=narrow.matches
+ updatePin($('#pinToc'),pinned,'목차')
+ resizeToc(preferred)
+ toggle.setAttribute('aria-expanded',show)
+ toggle.title=toggle.ariaLabel=show?'목차 닫기':'목차 열기'
+ if(save&&(!compact.matches||docked()))pref('open',show)
+ if(returnFocus)toggle.focus({preventScroll:true})
+}
+resizeToc(preferred)
+sidebar((!compact.matches||docked())&&pref('open')==='true')
+$('#pinToc').onclick=()=>{
+ pinned=!pinned
+ pref('pinned',pinned)
+ sidebar(true,true)
+}
+toggle.onclick=()=>{
+ sidebar(side.hidden,true)
+ if(!side.hidden)$('#collapse').focus({preventScroll:true})
+}
+$('#collapse').onclick=$('#shade').onclick=()=>sidebar(false,true)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!docked()&&!side.hidden&&!modal.open){e.preventDefault();sidebar(false,true)}
+})
+$('header').addEventListener('click',e=>{
+ const button=e.target.closest('button')
+ if(button&&button!==toggle&&!docked()&&!side.hidden)sidebar(false,true)
+},true)
+compact.onchange=()=>{if(!pinned)sidebar(false)}
+narrow.onchange=()=>sidebar(pinned&&!narrow.matches&&pref('open')==='true')
+window.addEventListener('resize',()=>{if(!drag)resizeToc(preferred)})
+grip.onpointerdown=e=>{
+ if(e.button!==0||drag)return
+ grip.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,start:e.clientX,width:side.offsetWidth}
+ grip.classList.add('moving')
+}
+grip.onpointermove=e=>{
+ if(drag?.id===e.pointerId)resizeToc(drag.width+e.clientX-drag.start)
+}
+grip.onpointerup=e=>{if(drag?.id===e.pointerId)stopDrag(true)}
+grip.onpointercancel=grip.onlostpointercapture=e=>{if(drag?.id===e.pointerId)stopDrag(false)}
+grip.ondblclick=()=>resizeToc(254,true)
+grip.onkeydown=e=>{
+ const w=side.offsetWidth
+ const target={ArrowLeft:w-16,ArrowRight:w+16,Home:190,End:720,Enter:254}[e.key]
+ if(target===undefined)return
+ e.preventDefault();resizeToc(target,true)
+}
+$('#theme').onclick=()=>$('#theme').setAttribute('aria-pressed',document.body.classList.toggle('dark'))
+function mode(i){
+ $('.group').style.setProperty('--mode',i)
+ src.hidden=i===0;$('#start').hidden=!!src.value||dirty||i!==0;view.hidden=i===2
+ document.querySelectorAll('.group button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ if(i===2)src.focus()
+}
+document.querySelectorAll('.group button').forEach((b,i)=>b.onclick=()=>mode(i))
+mode(0)
+function highlight(){
+ let idx=headings.findLastIndex(h=>h.offsetTop<=view.scrollTop+55)
+ if(view.scrollTop>0 && view.scrollTop+view.clientHeight>=view.scrollHeight-2)idx=headings.length-1
+ const next=nav.children[Math.max(0,idx)]
+ if(next&&!next.classList.contains('current')){nav.querySelector('.current')?.classList.remove('current');next.classList.add('current')}
+}
+view.onscroll=highlight
+function render(){
+ const text=src.value;$('#start').hidden=!!text||dirty||!src.hidden
+ $('#drawerFile').textContent=name;$('#filename').title=name;$('#filename').textContent=(dirty?'• ':'')+name
+ document.title=name+' – Leaf'
+ $('#stats').textContent=text.length.toLocaleString()+'자　'+text.split('\n').length+'줄'
+ doc.innerHTML=name.toLowerCase().endsWith('.txt')?'<pre style="white-space:pre-wrap"></pre>':parser.render(text)
+ if(name.toLowerCase().endsWith('.txt'))doc.firstChild.textContent=text
+ for(const a of doc.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
+ headings=[...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+ nav.replaceChildren()
+ if(!headings.length)nav.textContent='제목이 없습니다.'
+ headings.forEach((h,i)=>{
+ const b=document.createElement('button'),tag=document.createElement('small')
+ tag.textContent=h.tagName;b.append(tag,h.textContent);b.title=h.textContent
+ b.style.paddingLeft=12+(+h.tagName[1]-1)*14+'px'
+ b.onclick=()=>{if(view.hidden)mode(0);if(!docked())sidebar(false,true);view.scrollTop=h.offsetTop-24}
+ nav.append(b)
+ })
+ highlight()
+}
+src.oninput=()=>{dirty=true;cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
+async function loadFile(f){
+ if(!f)return
+ const id=++request
+ try{
+ if(!/\.(md|markdown|mdown|txt|hwp|hwpx|docx)$/i.test(f.name))throw Error('HWP, HWPX, DOCX, MD 또는 TXT 파일을 선택하세요.')
+ if(f.size>32*1024*1024)throw Error('32MB 이하 파일을 선택하세요.')
+ const text=await readOffice(f)
+ if(!text.trim()&&/\.(hwp|hwpx|docx)$/i.test(f.name))throw Error('읽을 수 있는 본문이 없습니다.')
+ if(id!==request||dirty&&!confirm('저장하지 않은 변경 사항을 버리고 열까요?'))return
+ side.scrollTop=0;name=f.name;src.value=text;dirty=false;mode(0);view.scrollTop=0;render();return true
+ }catch(e){if(id===request)alert('파일을 열 수 없습니다. '+e.message)}
+}
+$('#newDoc').onclick=()=>{if(dirty&&!confirm('변경 사항을 버리고 새 문서를 만들까요?'))return;request++;name='새 문서.md';src.value='';render();mode(1);src.focus()}
+$('#open').onclick=()=>$('#picker').click()
+$('#picker').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''}
+const zone=$('#dropZone')
+let dragDepth=0,loadingFile=null,noticeTimer
+function fileDrag(e){return e.dataTransfer?.types.includes('Files')}
+function paintDrop(complete=null){
+ clearTimeout(noticeTimer)
+ if(!complete&&!dragDepth&&!loadingFile){delete zone.dataset.state;return}
+ zone.dataset.state=complete?'done':dragDepth?'drag':'loading'
+ $('#dropName').textContent=complete?.name||(dragDepth?'MD · TXT · HWP · HWPX · DOCX':loadingFile.name)
+ $('#dropTitle').textContent=complete?'문서를 열었습니다':dragDepth?'여기에 파일을 놓으세요':'문서를 여는 중…'
+ if(complete)noticeTimer=setTimeout(()=>paintDrop(),1150)
+}
+function leaveDrop(){
+ if(dragDepth){dragDepth=0;paintDrop()}
+}
+window.addEventListener('dragenter',e=>{
+ if(!fileDrag(e)||modal.open)return
+ e.preventDefault()
+ if(++dragDepth===1)paintDrop()
+})
+window.addEventListener('dragover',e=>{
+ if(!fileDrag(e))return
+ e.preventDefault()
+ e.dataTransfer.dropEffect=modal.open?'none':'copy'
+})
+window.addEventListener('dragleave',e=>{
+ if(!dragDepth)return
+ if(!e.relatedTarget&&(e.clientX<=0||e.clientY<=0||e.clientX>=innerWidth||e.clientY>=innerHeight))leaveDrop()
+ else if(--dragDepth===0)paintDrop()
+})
+window.addEventListener('dragend',leaveDrop)
+window.addEventListener('blur',leaveDrop)
+// External drag sources may cancel without sending dragend to the target.
+window.addEventListener('keydown',e=>{if(e.key==='Escape')leaveDrop()})
+window.addEventListener('pointermove',leaveDrop,{passive:true})
+window.addEventListener('pointerdown',leaveDrop,{passive:true})
+window.addEventListener('drop',async e=>{
+ if(!fileDrag(e))return
+ e.preventDefault()
+ dragDepth=0
+ const f=e.dataTransfer.files[0]
+ if(!f||modal.open){paintDrop();return}
+ loadingFile=f
+ paintDrop()
+ const opened=await loadFile(f)
+ if(loadingFile!==f)return
+ loadingFile=null
+ if(opened&&!dragDepth&&!docked()&&!side.hidden)sidebar(false,true)
+ paintDrop(opened&&!dragDepth?f:null)
+})
+for(const [id,d] of [['#minus',-10],['#plus',10]])$(id).onclick=()=>{
+ scale=Math.min(200,Math.max(60,scale+d));$('#zoom').textContent=scale+'%'
+ src.style.fontSize=doc.style.fontSize=scale*.16+'px'
+}
+const exportBox=$('#exportProgress'),meter=$('#exportBar')
+let exportTimer
+function reportExport(stage,value){
+ const label=$('#exportStage')
+ if(label.textContent!==stage)label.textContent=stage
+ const percent=Number.isFinite(value)?Math.min(100,Math.max(0,Math.floor(value))):null
+ if(percent===null)meter.removeAttribute('value')
+ else if(!meter.hasAttribute('value')||meter.value!==percent)meter.value=percent
+ const text=percent===null?'':percent+'%'
+ if($('#exportPercent').textContent!==text)$('#exportPercent').textContent=text
+}
+function beginExport(filename,printing){
+ clearTimeout(exportTimer)
+ $('#exportFile').textContent=filename
+ $('#exportFile').title=filename
+ $('#save').disabled=true
+ exportBox.hidden=false
+ reportExport(printing?'인쇄 준비 중':'문서 변환 중')
+}
+function endExport(){
+ $('#save').disabled=false
+ exportTimer=setTimeout(()=>{exportBox.hidden=true},1800)
+}
+function paintExport(){
+ if(document.hidden)return Promise.resolve()
+ return new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+}
+const formats=[
+ ['문서',[['한글','.hwpx'],['Word','.docx'],['서식 텍스트','.rtf'],['인쇄 / PDF','.pdf']]],
+ ['웹 · 전자책 · 텍스트',[['웹 문서','.html'],['전자책','.epub'],['마크다운','.md'],['일반 텍스트','.txt']]],
+ ['이미지',[['PNG','.png'],['JPEG','.jpg'],['WebP','.webp']]],
+ ['표 · 데이터',[['Excel','.xlsx'],['쉼표 구분','.csv'],['탭 구분','.tsv'],['문서 데이터','.json']]]
+]
+const tableTypes=['.xlsx','.csv','.tsv']
+function initFormats(){
+ for(const [label,options] of formats){
+  const group=document.createElement('fieldset'),title=document.createElement('legend')
+  title.textContent=label;group.append(title)
+  for(const [name,ext] of options){
+   const button=document.createElement('button'),badge=document.createElement('b')
+   badge.textContent=ext;button.append(name,badge);group.append(button)
+  }
+  modal.append(group)
+ }
+ const note=document.createElement('small')
+ note.id='formatNote';modal.append(note)
+}
+function describeFormats(){
+ const count=doc.querySelectorAll('table').length
+ for(const button of modal.querySelectorAll('button:has(b)')){
+  if(tableTypes.includes(button.querySelector('b').textContent))button.disabled=!count
+ }
+ $('#formatNote').textContent=(count?'표 '+count+'개 · Excel은 표별 시트, CSV와 TSV는 빈 줄로 구분합니다.':'표가 있는 문서에서 Excel, CSV, TSV를 사용할 수 있습니다.')+' JSON에는 원문과 표가 포함됩니다. 긴 문서는 이미지 여러 장을 ZIP으로 저장합니다. 이미지와 EPUB 출력 시 삽입 그림은 대체 텍스트로 표시됩니다. 문서 형식에 따라 일부 서식이 달라질 수 있습니다.'
+}
+function readTables(root){
+ return [...root.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>cell.textContent.trim())))
+}
+function delimited(tables,separator){
+ function field(value){
+  // Prevent spreadsheet software from interpreting text as a formula.
+  if(/^[\s\uFEFF]*[=+@\-＝＋＠－]/.test(value))value="'"+value
+  return '"'+value.replaceAll('"','""')+'"'
+ }
+ return '\uFEFF'+tables.map(rows=>rows.map(row=>row.map(field).join(separator)).join('\r\n')).join('\r\n\r\n')+'\r\n'
+}
+const escapeXML=value=>parser.utils.escapeHtml(value.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''))
+async function workbook(tables){
+ const zip=new Office.Zip()
+ const ns='http://schemas.openxmlformats.org/',sheet=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships'
+ const types='application/vnd.openxmlformats-officedocument.spreadsheetml.'
+ const relationships=items=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+items+'</Relationships>'
+ const relationship=(id,type,path)=>'<Relationship Id="r'+id+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>'
+ let overrides='',sheets='',links=''
+ zip.file('_rels/.rels',relationships(relationship(1,'officeDocument','xl/workbook.xml')))
+ tables.forEach((rows,i)=>{
+  const id=i+1,path='worksheets/sheet'+id+'.xml'
+  overrides+='<Override PartName="/xl/'+path+'" ContentType="'+types+'worksheet+xml"/>'
+  sheets+='<sheet name="표 '+id+'" sheetId="'+id+'" r:id="r'+id+'"/>'
+  links+=relationship(id,'worksheet',path)
+  const data=rows.map(row=>'<row>'+row.map(v=>{
+   if(v.length>32767)throw Error('Excel 셀 글자 수를 초과했습니다. CSV로 저장해 주세요.')
+   return '<c t="inlineStr"><is><t xml:space="preserve">'+escapeXML(v.replace(/_x[0-9a-f]{4}_/ig,m=>'_x005F_'+m.slice(1)))+'</t></is></c>'
+  }).join('')+'</row>').join('')
+  zip.file('xl/'+path,'<worksheet xmlns="'+sheet+'"><sheetFormatPr defaultColWidth="24" defaultRowHeight="18"/><sheetData>'+data+'</sheetData></worksheet>')
+ })
+ zip.file('[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="'+types+'sheet.main+xml"/>'+overrides+'</Types>')
+ zip.file('xl/workbook.xml','<workbook xmlns="'+sheet+'" xmlns:r="'+rel+'"><sheets>'+sheets+'</sheets></workbook>')
+ zip.file('xl/_rels/workbook.xml.rels',relationships(links))
+ return pack(zip)
+}
+async function pack(zip,completed=0){
+ // Count each rendered page and the final archive as separate work units.
+ const percent=value=>(completed*100+value)/(completed+1)
+ reportExport('파일 압축 중',percent(0))
+ await paintExport()
+ return zip.generateAsync({type:'uint8array',compression:'DEFLATE'},meta=>reportExport('파일 압축 중',percent(meta.percent)))
+}
+function richText(root){
+ const encode=s=>s.replace(/[\\{}]|[^\x20-\x7e]/g,c=>{
+  if(c==='\n')return '\\line '
+  if(c==='\t')return '\\tab '
+  if('\\{}'.includes(c))return '\\'+c
+  const n=c.charCodeAt(0)
+  return '\\u'+(n>32767?n-65536:n)+'?'
+ })
+ function convert(n){
+  if(n.nodeType===3)return n.data.trim()||n.parentElement.closest('pre,code')?encode(n.data):' '
+  const children=[...n.childNodes].map(convert).join('')
+  if(/^H[1-6]$/.test(n.tagName))return '{\\b\\fs'+(42-Number(n.tagName[1])*3)+' '+children+'\\par}'
+  switch(n.tagName){
+   case 'STRONG':case 'TH':return '{\\b '+children+'}'+(n.tagName==='TH'?'\\tab ':'')
+   case 'EM':return '{\\i '+children+'}'
+   case 'BR':return '\\line '
+   case 'CODE':return '{\\f1 '+children+'}'
+   case 'BLOCKQUOTE':return '{\\li420 '+children+'\\par}'
+   case 'IMG':return encode(n.alt)
+   case 'LI':return (n.parentElement.tagName==='OL'?(n.parentElement.start+[...n.parentElement.children].indexOf(n))+'. ':'\\bullet ')+children+'\\par '
+   case 'TD':return children+'\\tab '
+   case 'P':case 'PRE':case 'TR':return children+'\\par '
+   default:return children
+  }
+ }
+ return '{\\rtf1\\ansi\\deff0\\uc1{\\fonttbl{\\f0\\fcharset129 Malgun Gothic;}{\\f1 Consolas;}}\\f0\\fs22\\sa130 '+convert(root)+'}'
+}
+function exportCopy(){
+ const root=doc.cloneNode(true)
+ root.removeAttribute('style')
+ for(const img of root.querySelectorAll('img'))img.replaceWith(document.createTextNode(img.alt||'[이미지]'))
+ return root
+}
+async function ebook(base){
+ const zip=new Office.Zip(),root=exportCopy(),title=escapeXML(base)
+ const uid='urn:uuid:'+crypto.randomUUID()
+ const date=new Date().toISOString().replace(/\.\d+Z$/,'Z')
+ const serialize=n=>new XMLSerializer().serializeToString(n)
+ for(const a of root.querySelectorAll('a')){a.removeAttribute('target');a.removeAttribute('rel')}
+ const toc=[...root.querySelectorAll('h1,h2,h3')].map((h,i)=>{
+  h.id='h'+i
+  return '<li><a href="book.xhtml#'+h.id+'">'+escapeXML(h.textContent||'제목')+'</a></li>'
+ }).join('')
+ const page=body=>'<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="ko"><head><title>'+title+'</title><style>body{line-height:1.7}pre{white-space:pre-wrap}blockquote{margin:1em 0;padding-left:1em;border-left:3px solid #604bd6}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:.4em}</style></head><body>'+body+'</body></html>'
+ zip.file('mimetype','application/epub+zip',{compression:'STORE'})
+ zip.file('META-INF/container.xml','<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+ zip.file('package.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:language>ko</dc:language><meta property="dcterms:modified">'+date+'</meta></metadata><manifest><item id="book" href="book.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/></manifest><spine><itemref idref="book"/></spine></package>')
+ zip.file('book.xhtml',page(serialize(root)))
+ zip.file('nav.xhtml',page('<nav epub:type="toc"><h1>목차</h1><ol>'+(toc||'<li><a href="book.xhtml">'+title+'</a></li>')+'</ol></nav>'))
+ return pack(zip)
+}
+async function imageExport(ext){
+ const root=exportCopy(),width=900,limit=3600
+ const wrap=document.createElement('div')
+ const css=document.createElement('style')
+ css.textContent=$('style').textContent.replace('body{','.page{')+' .page{width:900px;background:white}article{max-width:900px;padding:48px}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{table-layout:fixed}'
+ const page=document.createElement('div')
+ page.className='page';page.append(root)
+ wrap.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none'
+ wrap.attachShadow({mode:'open'}).append(css,page)
+ document.body.append(wrap)
+ let height,ends=[]
+ try{
+  height=Math.ceil(page.getBoundingClientRect().height)
+  const range=document.createRange()
+  range.selectNodeContents(root)
+  const top=page.getBoundingClientRect().top
+  const lines=[...range.getClientRects()].filter(r=>r.height>0&&r.height<65).map(r=>[Math.floor(r.top-top),Math.ceil(r.bottom-top)])
+  let pos=0
+  while(pos<height){
+   let cut=Math.min(pos+limit,height)
+   if(cut<height){
+    for(let k=0;k<6;k++){
+     const crossing=lines.filter(([a,b])=>a<cut&&b>cut)
+     if(!crossing.length)break
+     cut=Math.min(...crossing.map(r=>r[0]))
+    }
+   }
+   ends.push(cut);pos=cut
+  }
+ }finally{wrap.remove()}
+ const serializer=new XMLSerializer()
+ const markup=serializer.serializeToString(css)+serializer.serializeToString(page)
+ const mime=ext==='.jpg'?'image/jpeg':'image/'+ext.slice(1)
+ const zip=new Office.Zip()
+ let start=0
+ for(const [i,end] of ends.entries()){
+  const stage='이미지 생성 중 · '+(i+1)+' / '+ends.length
+  reportExport(stage,ends.length>1?100*i/(ends.length+1):null)
+  await paintExport()
+  const h=end-start
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+h+'"><foreignObject width="'+width+'" height="'+height+'" y="-'+start+'"><div xmlns="http://www.w3.org/1999/xhtml">'+markup+'</div></foreignObject></svg>'
+  const img=new Image()
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+  await img.decode()
+  const canvas=document.createElement('canvas')
+  canvas.width=width*2;canvas.height=h*2
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.scale(2,2);ctx.drawImage(img,0,0)
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,.94))
+  canvas.width=0
+  if(!blob||blob.type!==mime)throw Error('이미지를 생성할 수 없습니다.')
+  const bytes=new Uint8Array(await blob.arrayBuffer())
+  if(ends.length===1)return {content:bytes,ext}
+  zip.file('page-'+String(i+1).padStart(3,'0')+ext,bytes,{compression:'STORE'})
+  reportExport(stage,100*(i+1)/(ends.length+1))
+  start=end
+ }
+ return {content:await pack(zip,ends.length),ext:'.zip'}
+}
+
+initFormats()
+$('#save').onclick=()=>{render();describeFormats();modal.scrollTop=0;$('#base').value=name.replace(/\.[^.]+$/,'');modal.showModal()}
+$('#closeBtn').onclick=()=>modal.close()
+window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&['o','s'].includes(e.key.toLowerCase())){e.preventDefault();if(!modal.open)$(e.key.toLowerCase()==='o'?'#open':'#save').click()}}
+for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
+ let ext=b.querySelector('b').textContent,base=$('#base').value.trim().replace(/[\\/:*?"<>|]/g,'_')
+ if(!base){$('#base').focus();return}
+ if($('#save').disabled)return
+ modal.close()
+ const original=src.value,originalName=name
+ beginExport(base+ext,ext==='.pdf')
+ try{
+ await paintExport()
+ if(original!==src.value||originalName!==name)throw Error('문서가 변경되었습니다. 다시 내보내세요.')
+ render()
+ if(ext==='.pdf'){
+  const oldTitle=document.title
+  try{document.title=base;window.print()}finally{document.title=oldTitle;exportBox.hidden=true}
+  return
+ }
+ let content=src.value
+ if(tableTypes.includes(ext)){
+  const tables=readTables(doc)
+  if(!tables.length)throw Error('저장할 표가 없습니다.')
+  content=ext==='.xlsx'?await workbook(tables):delimited(tables,ext==='.csv'?',':'\t')
+ }
+ if(ext==='.rtf')content=richText(doc)
+ if(ext==='.epub')content=await ebook(base)
+ if(ext==='.json')content=JSON.stringify({title:base,filename:name,source:src.value,headings:headings.map(h=>({level:Number(h.tagName[1]),text:h.textContent})),tables:readTables(doc)},null,2)
+ if(['.png','.jpg','.webp'].includes(ext)){
+  const result=await imageExport(ext)
+  content=result.content;ext=result.ext
+ }
+ if(ext==='.hwpx')content=await styledHwpx(base)
+ if(ext==='.docx')content=await word()
+ if(ext==='.html')content='<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+parser.utils.escapeHtml(base)+'</title>'+$('style').outerHTML+'<article>'+doc.innerHTML+'</article></html>'
+ if(ext==='.txt'&&!name.toLowerCase().endsWith('.txt')){
+ const copy=doc.cloneNode(true)
+ for(const img of copy.querySelectorAll('img'))img.replaceWith(img.alt)
+ for(const el of copy.querySelectorAll('br,tr'))el.after('\n')
+ for(const el of copy.querySelectorAll('th,td'))el.after('\t')
+ content=copy.textContent.replace(/\n{3,}/g,'\n\n').trim()
+ }
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([content],{type:content instanceof Uint8Array?'application/octet-stream':ext==='.html'?'text/html':'text/plain;charset=utf-8'}));a.download=base+ext
+ $('#exportFile').textContent=$('#exportFile').title=a.download
+ reportExport('파일 생성 완료',100)
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }catch(e){exportBox.hidden=true;alert('저장 실패: '+e.message)}finally{endExport()}
+}
+// Snapshot the rendered article before any asynchronous work or file changes.
+async function styledHwpx(title){
+ const root=doc.cloneNode(true)
+ const textOnly=/\.txt$/i.test(name)
+ const tables=[...root.querySelectorAll('table')]
+ const images=[...root.querySelectorAll('img')].filter(i=>/^data:image\/(png|jpe?g|gif);base64,/i.test(i.src))
+ const skeleton='<p>Leaf</p>'+tables.map(t=>'<table>'+[...t.rows].map(r=>'<tr>'+'<td>x</td>'.repeat(r.cells.length)+'</tr>').join('')+'</table>').join('')+images.map(i=>'<p>'+i.outerHTML+'</p>').join('')
+ const zip=await Office.Zip.loadAsync(await Office.htmlToHwpx(skeleton,{title,creator:'Leaf'}))
+ async function xml(path){
+  const result=new DOMParser().parseFromString(await zip.file(path).async('string'),'application/xml')
+  if(result.querySelector('parsererror'))throw Error('한글 문서 구조 오류')
+  return result.documentElement
+ }
+ const header=await xml('Contents/header.xml'),section=await xml('Contents/section0.xml')
+ const all=(el,tag)=>[...el.getElementsByTagNameNS('*',tag)]
+ const get=(el,tag)=>el.getElementsByTagNameNS('*',tag)[0]
+ function set(el,attrs){for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);return el}
+ function node(parent,tag,attrs={}){
+  const e=parent.ownerDocument.createElementNS(parent.lookupNamespaceURI(tag.split(':')[0]),tag)
+  parent.append(e);return set(e,attrs)
+ }
+ function style(group,change){
+  const container=get(header,group),item=container.firstElementChild.cloneNode(true)
+  const id=Number(container.lastElementChild.getAttribute('id'))+1
+  item.setAttribute('id',id);container.append(item);container.setAttribute('itemCnt',container.childElementCount)
+  change(item);return id
+ }
+ for(const family of all(header,'fontface')){
+  family.replaceChildren()
+  for(const [id,face] of ['맑은 고딕','맑은 고딕','Consolas'].entries())node(family,'hh:font',{id,face,type:'TTF',isEmbedded:0})
+  family.setAttribute('fontCnt',3)
+ }
+ const borders={}
+ for(const kind of ['quote','code','rule','th','td']){
+  borders[kind]=style('borderFills',item=>{
+   for(const side of ['left','top','bottom','right']){
+    if(kind==='quote'&&side==='left')set(get(item,side+'Border'),{type:'SOLID',width:'1.0 mm',color:'#5743C5'})
+    if(['th','td'].includes(kind)||kind==='rule'&&side==='bottom')set(get(item,side+'Border'),{type:'SOLID',width:'0.12 mm',color:'#DFE3EC'})
+   }
+   if(['quote','code','th'].includes(kind))node(node(item,'hc:fillBrush'),'hc:winBrush',{faceColor:'#F7F8FB',hatchColor:'#000000',alpha:0})
+  })
+ }
+ const chars=new Map(),paras=new Map()
+ function char({heading=0,bold=false,italic=false,link=false,mono=false,cell=false,strike=false}){
+  const key=[heading,bold,italic,link,mono,cell,strike].join('/')
+  if(!chars.has(key))chars.set(key,style('charProperties',c=>{
+   const color=link?'#5743C5':'#232737'
+   set(c,{height:cell?960:mono?1000:[1130,2320,1650,1390,1240,1130,1080][heading],textColor:color})
+   if(mono)set(get(c,'fontRef'),{latin:2})
+   const u=get(c,'underline')
+   if(italic)u.before(node(c,'hh:italic'))
+   if(bold||heading)u.before(node(c,'hh:bold'))
+   if(link)set(u,{type:'BOTTOM',color})
+   if(strike)set(get(c,'strikeout'),{shape:'SOLID',color})
+  }))
+  return chars.get(key)
+ }
+ function para({kind='',heading=0,depth=0,bullet='',cell=false,first=false,last=false}){
+  const key=[kind,heading,depth,!!bullet,cell,first,last].join('/')
+  if(!paras.has(key))paras.set(key,style('paraProperties',p=>{
+   set(get(p,'align'),{horizontal:'LEFT'})
+   set(get(p,'breakSetting'),{breakNonLatinWord:'BREAK_WORD',keepWithNext:heading?1:0})
+   const m=get(p,'margin'),pad=['quote','code'].includes(kind)?1100:0
+   m.replaceChildren()
+   const gaps={intent:bullet?-1500:0,left:pad+depth*1550,right:pad,prev:heading?1650:first?900:0,next:last?950:cell||kind==='code'?0:kind==='quote'?320:580}
+   for(const [k,v] of Object.entries(gaps))node(m,'hc:'+k,{value:v*2,unit:'HWPUNIT'})
+   set(get(p,'lineSpacing'),{value:heading||cell||kind==='code'?145:176})
+   node(p,'hh:border',{borderFillIDRef:borders[kind]||1,offsetLeft:0,offsetRight:0,offsetTop:pad?600:0,offsetBottom:pad?600:0,connect:1,ignoreMargin:0})
+  }))
+  return paras.get(key)
+ }
+ const nativeTables=all(section,'tbl'),pictures=all(section,'pic')
+ const secRun=get(section,'secPr').parentNode
+ set(get(get(section,'pagePr'),'margin'),{left:5669,right:5669,header:1500,footer:1500})
+ section.replaceChildren()
+ let id=10000
+ function paragraph(parent,items,state){
+  const p=node(parent,'hp:p',{id:id++,paraPrIDRef:para(state),styleIDRef:0,pageBreak:0,columnBreak:0,merged:0})
+  function run(st){return node(p,'hp:run',{charPrIDRef:char(st)})}
+  function text(s,st){node(run(st),'hp:t').textContent=s}
+  function inline(n,st){
+   if(n.nodeType===3){text(st.literal?n.data:n.data.replace(/\s+/g,' '),st);return}
+   if(n.nodeName==='BR'){node(node(run(st),'hp:t'),'hp:lineBreak');return}
+   if(n.nodeName==='IMG'){
+    const pic=pictures[images.indexOf(n)]
+    if(pic)run(st).append(pic)
+    else text(n.alt||'[이미지]',st)
+    return
+   }
+   const flag={STRONG:'bold',EM:'italic',A:'link',CODE:'mono',S:'strike'}[n.nodeName]
+   for(const child of n.childNodes)inline(child,flag?{...st,[flag]:true}:st)
+  }
+  if(state.bullet)text(state.bullet,state)
+  for(const item of items)inline(item,state)
+  if(!p.children.length)text('',state)
+  return p
+ }
+ function walk(el,st={}){
+  let line=[]
+  function emit(items,extra={}){
+   const p=paragraph(section,items,{...st,...extra})
+   st.bullet='';st.first=false;return p
+  }
+  function flush(){if(line.some(n=>n.nodeType!==3||n.data.trim()))emit(line);line=[]}
+  for(const n of el.childNodes){
+   if(!/^(H[1-6]|P|HR|BLOCKQUOTE|UL|OL|PRE|TABLE)$/.test(n.nodeName)){line.push(n);continue}
+   flush()
+   if(n.matches('ul,ol')){
+    let index=n.start
+    for(const li of n.children)walk(li,{...st,depth:(st.depth||0)+1,bullet:n.matches('ol')?index+++'.  ':'•  '})
+    st.bullet='';st.first=false
+   }else if(n.matches('blockquote')){
+    walk(n,{...st,kind:'quote',first:true})
+    emit([],{kind:'',cell:true})
+   }else if(n.matches('pre')){
+    const lines=n.textContent.replace(/\n$/,'').split('\n')
+    lines.forEach((v,j)=>emit([document.createTextNode(v.replace(/\t/g,'    '))],{kind:textOnly?'':'code',mono:!textOnly,literal:true,first:j===0,last:j===lines.length-1}))
+   }else if(n.matches('table')){
+    const table=nativeTables[tables.indexOf(n)]
+    if(!table)throw Error('표 구조 변환 실패')
+    const cells=all(table,'tc'),columns=n.rows[0].cells.length
+    set(get(table,'sz'),{width:47700})
+    set(get(table,'pos'),{treatAsChar:0})
+    ;[...n.querySelectorAll('th,td')].forEach((cell,i)=>{
+     const tc=cells[i],sub=get(tc,'subList'),bold=cell.matches('th')
+     set(tc,{header:bold?1:0,borderFillIDRef:bold?borders.th:borders.td})
+     set(get(tc,'cellSz'),{width:Math.floor(47700/columns)})
+     sub.replaceChildren();paragraph(sub,cell.childNodes,{cell:true,bold})
+    })
+    emit([]).firstElementChild.prepend(table)
+   }else emit(n.childNodes,{heading:Number(n.nodeName[1])||0,kind:n.matches('hr')?'rule':st.kind})
+  }
+  flush()
+ }
+ walk(root)
+ if(!section.children.length)paragraph(section,[],{})
+ section.firstElementChild.prepend(secRun)
+ const serializer=new XMLSerializer()
+ for(const [path,el] of [['header',header],['section0',section]])zip.file('Contents/'+path+'.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+serializer.serializeToString(el))
+ zip.file('Preview/PrvText.txt',all(section,'p').map(p=>p.textContent).join('\n').slice(0,2000))
+ return pack(zip)
+}
+
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+function escapeMD(t){return t.replace(/[\\`*_{}[\]<>#|!~+.-]/g,'\\$&')}
+async function readOffice(f){
+ const bytes=await f.arrayBuffer()
+ if(/\.hwp$/i.test(f.name))return Office.hwpToMarkdown(new Uint8Array(bytes),{embedImages:true})
+ if(/\.(hwpx|docx)$/i.test(f.name)){
+  const zip=await Office.Zip.loadAsync(bytes)
+  const files=Object.values(zip.files)
+  if(files.length>4000||files.reduce((a,x)=>a+(x._data?.uncompressedSize||0),0)>100*1024*1024)throw Error('압축 해제 용량이 너무 큽니다.')
+  if(/\.hwpx$/i.test(f.name)){
+   const reader=new Office.HwpxReader()
+   await reader.loadFromArrayBuffer(bytes)
+   return reader.extractMarkdown({embedImages:true})
+  }
+  const part=zip.file('word/document.xml')
+  if(!part)throw Error('Word 본문이 없습니다.')
+  const xml=new DOMParser().parseFromString(await part.async('string'),'application/xml')
+  const body=xml.getElementsByTagNameNS('*','body')[0]
+  if(!body||xml.querySelector('parsererror'))throw Error('Word 문서 구조 오류')
+  function para(p){
+   const style=p.getElementsByTagNameNS('*','pStyle')[0]
+   const level=style?.getAttributeNS(W,'val')?.match(/^(?:Heading|제목)\s*([1-6])$/i)
+   return (level?'#'.repeat(+level[1])+' ':'')+[...p.getElementsByTagNameNS('*','*')].map(x=>x.localName==='t'?escapeMD(x.textContent):x.localName==='tab'?'    ':x.localName==='br'?'  \n':'').join('')
+  }
+  return [...body.children].map(x=>{
+   if(x.localName==='p')return para(x)
+   if(x.localName!=='tbl')return ''
+   const rows=[...x.children].filter(r=>r.localName==='tr').map(r=>[...r.children].filter(c=>c.localName==='tc').map(c=>[...c.getElementsByTagNameNS('*','p')].map(para).join(' ')))
+   if(!rows.length)return ''
+   rows.splice(1,0,rows[0].map(()=>'---'))
+   return rows.map(r=>'| '+r.join(' | ')+' |').join('\n')
+  }).join('\n\n').trim()
+ }
+ return new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+}
+async function word(){
+ const zip=new Office.Zip()
+ const ns='http://schemas.openxmlformats.org/'
+ zip.file('[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+ zip.file('_rels/.rels','<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+ns+'officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+ function p(t,l=0){
+ const style=l?'<w:pPr><w:pStyle w:val="Heading'+l+'"/></w:pPr>':''
+ return '<w:p>'+style+'<w:r>'+(l?'<w:rPr><w:b/><w:sz w:val="'+(40-l*3)+'"/></w:rPr>':'')+'<w:t xml:space="preserve">'+parser.utils.escapeHtml(t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')).replace(/\n/g,'</w:t><w:br/><w:t xml:space="preserve">')+'</w:t></w:r></w:p>'
+ }
+ const body=[...doc.children].map(el=>{
+ if(el.matches('ul,ol'))return [...el.children].map((li,i)=>p((el.matches('ol')?(i+1)+'. ':'• ')+li.textContent)).join('')
+ if(el.matches('table'))return '<w:tbl><w:tblGrid>'+'<w:gridCol/>'.repeat(el.rows[0].cells.length)+'</w:tblGrid>'+[...el.rows].map(r=>'<w:tr>'+[...r.cells].map(c=>'<w:tc>'+p(c.textContent)+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'
+ const copy=el.cloneNode(true)
+ for(const img of copy.querySelectorAll('img'))img.replaceWith(img.alt)
+ for(const br of copy.querySelectorAll('br'))br.replaceWith('\n')
+ return p(copy.textContent,/^H[1-6]$/.test(el.tagName)?+el.tagName[1]:0)
+ }).join('')
+ zip.file('word/document.xml','<w:document xmlns:w="'+W+'"><w:body>'+body+'<w:sectPr/></w:body></w:document>')
+ return pack(zip)
+}
+
+$('#browse').onclick=()=>$('#open').click()
+render()
+if(window.chrome?.webview){
+ const host=window.chrome.webview
+ window.onbeforeunload=null
+ let lastDirty=false
+ const sync=()=>{if(lastDirty!==dirty){lastDirty=dirty;host.postMessage(dirty?'dirty':'clean')}}
+ src.addEventListener('input',sync)
+ new MutationObserver(sync).observe($('#filename'),{childList:true})
+ host.addEventListener('message',e=>{
+  const [filename,data]=e.data.split('\n')
+  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+  loadFile(new File([bytes],filename))
+ },{once:true})
+ host.postMessage('ready')
+}
+</script></html>

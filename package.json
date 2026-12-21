@@ -1,0 +1,8 @@
+{
+  "name": "leaf-document-viewer",
+  "private": true,
+  "dependencies": {
+    "hwp-convert": "1.13.0",
+    "markdown-it": "15.2.0"
+  }
+}
