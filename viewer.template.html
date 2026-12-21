@@ -196,15 +196,46 @@ dialog input{color:var(--ink);background:var(--panel)}
  @keyframes exportSweep{from{background-position:100% 0}to{background-position:0 0}}
 }
 @media print{#exportProgress{display:none}}
+#preferences{padding:0;color:var(--dim)}
+#preferences:hover{background:var(--tint);color:var(--accent)}
+#settings{width:min(380px,94vw)}
+#settings label{display:block;margin:24px 0 8px;font-weight:600}
+#settings select{font:inherit;width:100%;padding:11px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#settings small{display:block;margin:9px 0;color:var(--dim);font-size:13px}
+#settings button{justify-content:center;width:auto}
+.settingsClose{float:right;margin-top:-10px}
+.settingsDone{margin:18px 0 0 auto;background:var(--accent);color:var(--bg);min-width:84px}
+:lang(en) .credit:before{content:"Developed with reference to Hancom’s published HWP file format documentation.";display:block}
+html[lang=en] dialog fieldset button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+html[lang=en] #toc strong{font-size:14px}
+@media screen and (min-width:791px) and (max-width:1040px){
+ html[lang=en] #open span,html[lang=en] .brand span,html[lang=en] #fileIcon{display:none}
+ html[lang=en] .group button{padding-inline:6px}
+}
+@media screen and (max-width:460px){
+ .actions button,#toggle{min-width:36px}
+ html[lang=en] #modes .group svg{display:none}
+ html[lang=en] footer{font-size:12px}
+}
 </style>
 <header><div class=brand><svg viewBox="0 0 36 36" stroke="none"><rect width="36" height="36" rx="10" fill="#604bd6"/><path fill="white" d="M8 25Q5 8 28 7Q29 29 12 27L24 13Z"/></svg><span>Leaf</span></div>
 <button id=toggle aria-controls=toc aria-label="목차 전환" data-i="M3 5h18M3 12h18M3 19h18"></button><span id=fileIcon data-i="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h6"></span><b id=filename></b>
 <div id=modes><div id=tabs class=group role=group aria-label="문서 보기 모드"><button data-i="M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0">보기</button><button data-i="M3 4h18v16H3z M12 4v16">분할</button><button data-i="M4 16L17 3l4 4-13 13-5 1z M14 6l4 4">편집</button></div></div>
-<div class=actions><button id=theme aria-label="다크 모드" data-i="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"></button><button id=newDoc aria-label="새 문서" data-i="M4 12h16 M12 4v16"></button><button id=open aria-label="파일 열기" data-i="M3 19V5h7l2 3h8v3 M3 19l3-8h16l-3 8z"><span>열기</span></button><button id=save aria-label="내보내기" data-i="M12 3v12m-5-5 5 5 5-5 M3 16v5h18v-5"><span>내보내기</span></button></div></header>
-<main><div id=shade hidden aria-hidden=true></div><aside hidden id=toc aria-label="문서 목차"><strong data-i="M3 5h18M3 12h12M3 19h15">문서 목차<button class=pin data-i="M15 3l6 6-3 1-5 5-1 5-8-8 5-1 5-5z M8 16l-6 6" id=pinToc aria-label="목차 고정"></button><button id=collapse aria-label="목차 닫기" title="목차 닫기" data-i="M6 6l12 12M18 6L6 18"></button></strong><div id=drawerFile></div><nav aria-label="제목으로 이동"></nav></aside><div id=grip role=separator aria-label="목차 폭 조절" aria-orientation=vertical aria-controls=toc tabindex=0 title="드래그 또는 좌우 방향키로 폭 조절 · 두 번 클릭하면 초기화"></div><textarea hidden aria-label="마크다운 원문" spellcheck=false></textarea><section tabindex=0 aria-label="미리보기"><article></article><div id=start><h2>문서를 열어 보세요</h2><p>파일을 여기에 끌어 놓거나 선택하세요.</p><button id=browse>파일 선택</button><p>한글 HWP · HWPX　 Word DOCX　 MD · TXT</p><small>한글과 Word 문서는 본문 중심으로 변환됩니다.</small><p><small>본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</small></p></div></section></main>
+<div class=actions><button id=preferences aria-label="설정" aria-haspopup="dialog" data-i="M10 2h4l.6 2.6 2 .9 2.4-1.1 2 3.4-2 1.8v4.8l2 1.8-2 3.4-2.4-1.1-2 .9L14 22h-4l-.6-2.6-2-.9L5 19.6l-2-3.4 2-1.8V9.6L3 7.8l2-3.4 2.4 1.1 2-.9z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"></button><button id=theme aria-label="다크 모드" data-i="M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z"></button><button id=newDoc aria-label="새 문서" data-i="M4 12h16 M12 4v16"></button><button id=open aria-label="파일 열기" data-i="M3 19V5h7l2 3h8v3 M3 19l3-8h16l-3 8z"><span>열기</span></button><button id=save aria-label="내보내기" data-i="M12 3v12m-5-5 5 5 5-5 M3 16v5h18v-5"><span>내보내기</span></button></div></header>
+<main><div id=shade hidden aria-hidden=true></div><aside hidden id=toc aria-label="문서 목차"><strong data-i="M3 5h18M3 12h12M3 19h15">문서 목차<button class=pin data-i="M15 3l6 6-3 1-5 5-1 5-8-8 5-1 5-5z M8 16l-6 6" id=pinToc aria-label="목차 고정"></button><button id=collapse aria-label="목차 닫기" title="목차 닫기" data-i="M6 6l12 12M18 6L6 18"></button></strong><div id=drawerFile></div><nav aria-label="제목으로 이동"></nav></aside><div id=grip role=separator aria-label="목차 폭 조절" aria-orientation=vertical aria-controls=toc tabindex=0 title="드래그 또는 좌우 방향키로 폭 조절 · 두 번 클릭하면 초기화"></div><textarea hidden aria-label="마크다운 원문" spellcheck=false></textarea><section tabindex=0 aria-label="미리보기"><article></article><div id=start><h2>문서를 열어 보세요</h2><p>파일을 여기에 끌어 놓거나 선택하세요.</p><button id=browse>파일 선택</button><p>한글 HWP · HWPX　 Word DOCX　 MD · TXT</p><small>한글과 Word 문서는 본문 중심으로 변환됩니다.</small><p><small class=credit>본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</small></p></div></section></main>
 <footer><span id=stats></span><span class=extra>UTF-8　 ·　 Markdown</span><button id=minus aria-label="축소">−</button><span id=zoom>100%</span><button id=plus aria-label="확대">＋</button></footer>
 <input hidden type=file accept=".md,.markdown,.txt,.mdown,.hwp,.hwpx,.docx" id=picker>
 <dialog aria-label="내보내기"><button id=closeBtn aria-label="닫기">✕</button><strong>내보내기</strong><p><label>파일 이름<input id=base required></label></p></dialog>
+<dialog id=settings aria-labelledby=settingsTitle>
+ <form method=dialog>
+  <button class=settingsClose aria-label="설정 닫기">✕</button>
+  <strong id=settingsTitle>설정</strong>
+  <label for=language>표시 언어</label>
+  <select id=language><option value=ko lang=ko>한국어</option><option value=en lang=en>English</option></select>
+  <small>언어를 선택하면 바로 적용됩니다.</small>
+  <button class=settingsDone>완료</button>
+ </form>
+</dialog>
 <div id="dropZone" role="status">
  <div class="dropPanel">
   <div class="dropBox">
@@ -219,7 +250,143 @@ dialog input{color:var(--ink);background:var(--panel)}
 <script>LIBRARY</script>
 <script>
 const $=q=>document.querySelector(q), src=$('textarea'), view=$('section'), doc=$('article'), side=$('aside'), nav=$('nav'), modal=$('dialog'), parser=markdownit({html:false})
-let name='새 문서.md', dirty=false, scale=100, request=0, frame, headings=[]
+const english={
+ "목차 전환": "Toggle outline",
+ "문서 보기 모드": "View mode",
+ "보기": "Preview",
+ "분할": "Split",
+ "편집": "Edit",
+ "다크 모드": "Dark mode",
+ "새 문서": "New document",
+ "파일 열기": "Open file",
+ "열기": "Open",
+ "내보내기": "Export",
+ "문서 목차": "Outline",
+ "목차 고정": "Pin outline",
+ "목차 고정 해제": "Unpin outline",
+ "목차 닫기": "Close outline",
+ "목차 열기": "Open outline",
+ "제목으로 이동": "Jump to heading",
+ "목차 폭 조절": "Resize outline",
+ "드래그 또는 좌우 방향키로 폭 조절 · 두 번 클릭하면 초기화": "Drag or use arrow keys to resize. Double-click to reset.",
+ "마크다운 원문": "Markdown source",
+ "미리보기": "Preview",
+ "문서를 열어 보세요": "Open a document",
+ "파일을 여기에 끌어 놓거나 선택하세요.": "Drop a file here or choose one from your computer.",
+ "파일 선택": "Choose file",
+ "한글 HWP · HWPX　 Word DOCX　 MD · TXT": "Hancom HWP · HWPX　 Word DOCX　 MD · TXT",
+ "한글과 Word 문서는 본문 중심으로 변환됩니다.": "Hancom and Word imports focus on text. Formatting may change.",
+ "축소": "Zoom out",
+ "확대": "Zoom in",
+ "닫기": "Close",
+ "파일 이름": "File name",
+ "새 문서.md": "Untitled.md",
+ "제목이 없습니다.": "No headings",
+ "HWP, HWPX, DOCX, MD 또는 TXT 파일을 선택하세요.": "Choose an HWP, HWPX, DOCX, Markdown or TXT file.",
+ "32MB 이하 파일을 선택하세요.": "Choose a file up to 32 MB.",
+ "읽을 수 있는 본문이 없습니다.": "No readable text found.",
+ "저장하지 않은 변경 사항을 버리고 열까요?": "Discard unsaved changes and open this file?",
+ "파일을 열 수 없습니다. ": "Unable to open file. ",
+ "변경 사항을 버리고 새 문서를 만들까요?": "Discard changes and create a new document?",
+ "문서를 열었습니다": "Document opened",
+ "여기에 파일을 놓으세요": "Drop your file here",
+ "문서를 여는 중…": "Opening document…",
+ "인쇄 준비 중": "Preparing to print",
+ "문서 변환 중": "Converting document",
+ "문서": "Documents",
+ "한글": "Hancom",
+ "서식 텍스트": "Rich text",
+ "인쇄 / PDF": "Print / PDF",
+ "웹 · 전자책 · 텍스트": "Web · Books · Text",
+ "웹 문서": "Web page",
+ "전자책": "E-book",
+ "마크다운": "Markdown",
+ "일반 텍스트": "Plain text",
+ "이미지": "Images",
+ "표 · 데이터": "Tables · Data",
+ "쉼표 구분": "Comma-separated",
+ "탭 구분": "Tab-separated",
+ "문서 데이터": "Document data",
+ "표 ": "Table ",
+ "개 · Excel은 표별 시트, CSV와 TSV는 빈 줄로 구분합니다.": ". Excel uses a sheet per table. CSV and TSV separate tables with blank lines.",
+ "표가 있는 문서에서 Excel, CSV, TSV를 사용할 수 있습니다.": "Excel, CSV and TSV require a table.",
+ " JSON에는 원문과 표가 포함됩니다. 긴 문서는 이미지 여러 장을 ZIP으로 저장합니다. 이미지와 EPUB 출력 시 삽입 그림은 대체 텍스트로 표시됩니다. 문서 형식에 따라 일부 서식이 달라질 수 있습니다.": " JSON includes the source and tables. Long image exports are saved as a ZIP. Images and EPUB use alt text in place of embedded pictures. Formatting may vary.",
+ "Excel 셀 글자 수를 초과했습니다. CSV로 저장해 주세요.": "Excel cell length exceeded. Please export as CSV.",
+ "파일 압축 중": "Compressing files",
+ "[이미지]": "[Image]",
+ "제목": "Heading",
+ "이미지 생성 중 · ": "Rendering image · ",
+ "이미지를 생성할 수 없습니다.": "Could not generate image.",
+ "문서가 변경되었습니다. 다시 내보내세요.": "Document changed. Please export again.",
+ "저장할 표가 없습니다.": "No tables to export.",
+ "파일 생성 완료": "File created",
+ "저장 실패: ": "Export failed: ",
+ "한글 문서 구조 오류": "Invalid HWPX structure",
+ "표 구조 변환 실패": "Table conversion failed",
+ "압축 해제 용량이 너무 큽니다.": "Uncompressed document is too large.",
+ "Word 본문이 없습니다.": "Word document body missing.",
+ "Word 문서 구조 오류": "Invalid Word document structure",
+ "설정": "Settings",
+ "표시 언어": "Display language",
+ "언어를 선택하면 바로 적용됩니다.": "Language changes take effect immediately.",
+ "완료": "Done",
+ "설정 닫기": "Close settings"
+}
+const initialLanguage=()=>{
+ if(window.leafLanguage)return sessionStorage.getItem('leaf.language')||window.leafLanguage
+ try{return localStorage.getItem('leaf.language')||'ko'}
+ catch(error){console.warn('Language preference unavailable',error.name);return 'ko'}
+}
+let language=initialLanguage()
+const tr=ko=>language==='en'?(english[ko]??ko):ko
+// Capture only application labels before any user content or filenames enter the DOM.
+const labels=[]
+function bindLabels(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.matches('script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT})
+ while(walker.nextNode()){
+  const node=walker.currentNode,original=node.data
+  if(Object.hasOwn(english,original))labels.push(()=>node.data=tr(original))
+ }
+ for(const el of document.querySelectorAll('[aria-label],[title]')){
+  for(const attr of ['aria-label','title']){
+   const original=el.getAttribute(attr)
+   if(Object.hasOwn(english,original))labels.push(()=>el.setAttribute(attr,tr(original)))
+  }
+ }
+}
+function stats(text){
+ const lines=text.split('\n').length
+ $('#stats').textContent=language==='en'?text.length.toLocaleString('en')+' chars · '+lines+' '+(lines===1?'line':'lines'):text.length.toLocaleString('ko')+'자　'+lines+'줄'
+}
+function applyLanguage(){
+ document.documentElement.lang=language
+ for(const apply of labels)apply()
+ $('#language').value=language
+ toggle.title=toggle.ariaLabel=tr(side.hidden?'목차 열기':'목차 닫기')
+ updatePin($('#pinToc'),pinned)
+ grip.setAttribute('aria-valuetext',grip.ariaValueNow+(language==='en'?' pixels':'픽셀'))
+ if(!headings.length)nav.textContent=tr('제목이 없습니다.')
+ if(untitled){
+  name=tr('새 문서.md')
+  $('#drawerFile').textContent=name
+  $('#filename').title=name
+  $('#filename').textContent=(dirty?'• ':'')+name
+  document.title=name+' – Leaf'
+ }
+ stats(src.value)
+}
+const settings=$('#settings')
+$('#preferences').onclick=()=>settings.showModal()
+$('#language').onchange=e=>{
+ language=e.target.value
+ applyLanguage()
+ if(window.chrome?.webview){
+  window.chrome.webview.postMessage('lang:'+language)
+  sessionStorage.setItem('leaf.language',language)
+ }
+ else try{localStorage.setItem('leaf.language',language)}catch(error){console.warn('Language preference unavailable',error.name)}
+}
+let untitled=true,name=tr('새 문서.md'), dirty=false, scale=100, request=0, frame, headings=[]
 for(const el of document.querySelectorAll('[data-i]')){
  el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+el.dataset.i+'"/></svg>')
  if(el.ariaLabel) el.title=el.ariaLabel
@@ -235,9 +402,9 @@ function pref(key,value){
 const narrow=matchMedia('(max-width:640px)')
 let pinned=pref('pinned')==='true'
 const docked=()=>pinned&&!narrow.matches
-function updatePin(el,on,label){
+function updatePin(el,on){
  el.setAttribute('aria-pressed',on)
- el.title=el.ariaLabel=label+(on?' 고정 해제':' 고정')
+ el.title=el.ariaLabel=on?tr('목차 고정 해제'):tr('목차 고정')
 }
 let preferred=Number(pref('width'))||254,drag=null
 function resizeToc(width,save=false){
@@ -248,7 +415,7 @@ function resizeToc(width,save=false){
  grip.setAttribute('aria-valuemin',min)
  grip.setAttribute('aria-valuemax',max)
  grip.setAttribute('aria-valuenow',current)
- grip.setAttribute('aria-valuetext',current+'픽셀')
+ grip.setAttribute('aria-valuetext',current+(language==='en'?' pixels':'픽셀'))
  if(save){preferred=current;pref('width',current)}
 }
 function stopDrag(commit){
@@ -268,10 +435,10 @@ function sidebar(show,save=false){
  $('#shade').hidden=!overlay
  src.inert=view.inert=overlay
  $('#pinToc').hidden=narrow.matches
- updatePin($('#pinToc'),pinned,'목차')
+ updatePin($('#pinToc'),pinned)
  resizeToc(preferred)
  toggle.setAttribute('aria-expanded',show)
- toggle.title=toggle.ariaLabel=show?'목차 닫기':'목차 열기'
+ toggle.title=toggle.ariaLabel=show?tr('목차 닫기'):tr('목차 열기')
  if(save&&(!compact.matches||docked()))pref('open',show)
  if(returnFocus)toggle.focus({preventScroll:true})
 }
@@ -288,7 +455,7 @@ toggle.onclick=()=>{
 }
 $('#collapse').onclick=$('#shade').onclick=()=>sidebar(false,true)
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!docked()&&!side.hidden&&!modal.open){e.preventDefault();sidebar(false,true)}
+ if(e.key==='Escape'&&!docked()&&!side.hidden&&!(modal.open||settings.open)){e.preventDefault();sidebar(false,true)}
 })
 $('header').addEventListener('click',e=>{
  const button=e.target.closest('button')
@@ -335,13 +502,13 @@ function render(){
  const text=src.value;$('#start').hidden=!!text||dirty||!src.hidden
  $('#drawerFile').textContent=name;$('#filename').title=name;$('#filename').textContent=(dirty?'• ':'')+name
  document.title=name+' – Leaf'
- $('#stats').textContent=text.length.toLocaleString()+'자　'+text.split('\n').length+'줄'
+ stats(text)
  doc.innerHTML=name.toLowerCase().endsWith('.txt')?'<pre style="white-space:pre-wrap"></pre>':parser.render(text)
  if(name.toLowerCase().endsWith('.txt'))doc.firstChild.textContent=text
  for(const a of doc.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
  headings=[...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')]
  nav.replaceChildren()
- if(!headings.length)nav.textContent='제목이 없습니다.'
+ if(!headings.length)nav.textContent=tr('제목이 없습니다.')
  headings.forEach((h,i)=>{
  const b=document.createElement('button'),tag=document.createElement('small')
  tag.textContent=h.tagName;b.append(tag,h.textContent);b.title=h.textContent
@@ -357,15 +524,15 @@ async function loadFile(f){
  if(!f)return
  const id=++request
  try{
- if(!/\.(md|markdown|mdown|txt|hwp|hwpx|docx)$/i.test(f.name))throw Error('HWP, HWPX, DOCX, MD 또는 TXT 파일을 선택하세요.')
- if(f.size>32*1024*1024)throw Error('32MB 이하 파일을 선택하세요.')
+ if(!/\.(md|markdown|mdown|txt|hwp|hwpx|docx)$/i.test(f.name))throw Error(tr('HWP, HWPX, DOCX, MD 또는 TXT 파일을 선택하세요.'))
+ if(f.size>32*1024*1024)throw Error(tr('32MB 이하 파일을 선택하세요.'))
  const text=await readOffice(f)
- if(!text.trim()&&/\.(hwp|hwpx|docx)$/i.test(f.name))throw Error('읽을 수 있는 본문이 없습니다.')
- if(id!==request||dirty&&!confirm('저장하지 않은 변경 사항을 버리고 열까요?'))return
- side.scrollTop=0;name=f.name;src.value=text;dirty=false;mode(0);view.scrollTop=0;render();return true
- }catch(e){if(id===request)alert('파일을 열 수 없습니다. '+e.message)}
+ if(!text.trim()&&/\.(hwp|hwpx|docx)$/i.test(f.name))throw Error(tr('읽을 수 있는 본문이 없습니다.'))
+ if(id!==request||dirty&&!confirm(tr('저장하지 않은 변경 사항을 버리고 열까요?')))return
+ side.scrollTop=0;untitled=false;name=f.name;src.value=text;dirty=false;mode(0);view.scrollTop=0;render();return true
+ }catch(e){if(id===request)alert(tr('파일을 열 수 없습니다. ')+e.message)}
 }
-$('#newDoc').onclick=()=>{if(dirty&&!confirm('변경 사항을 버리고 새 문서를 만들까요?'))return;request++;name='새 문서.md';src.value='';render();mode(1);src.focus()}
+$('#newDoc').onclick=()=>{if(dirty&&!confirm(tr('변경 사항을 버리고 새 문서를 만들까요?')))return;request++;untitled=true;name=tr('새 문서.md');src.value='';render();mode(1);src.focus()}
 $('#open').onclick=()=>$('#picker').click()
 $('#picker').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''}
 const zone=$('#dropZone')
@@ -376,21 +543,21 @@ function paintDrop(complete=null){
  if(!complete&&!dragDepth&&!loadingFile){delete zone.dataset.state;return}
  zone.dataset.state=complete?'done':dragDepth?'drag':'loading'
  $('#dropName').textContent=complete?.name||(dragDepth?'MD · TXT · HWP · HWPX · DOCX':loadingFile.name)
- $('#dropTitle').textContent=complete?'문서를 열었습니다':dragDepth?'여기에 파일을 놓으세요':'문서를 여는 중…'
+ $('#dropTitle').textContent=complete?tr('문서를 열었습니다'):dragDepth?tr('여기에 파일을 놓으세요'):tr('문서를 여는 중…')
  if(complete)noticeTimer=setTimeout(()=>paintDrop(),1150)
 }
 function leaveDrop(){
  if(dragDepth){dragDepth=0;paintDrop()}
 }
 window.addEventListener('dragenter',e=>{
- if(!fileDrag(e)||modal.open)return
+ if(!fileDrag(e)||(modal.open||settings.open))return
  e.preventDefault()
  if(++dragDepth===1)paintDrop()
 })
 window.addEventListener('dragover',e=>{
  if(!fileDrag(e))return
  e.preventDefault()
- e.dataTransfer.dropEffect=modal.open?'none':'copy'
+ e.dataTransfer.dropEffect=(modal.open||settings.open)?'none':'copy'
 })
 window.addEventListener('dragleave',e=>{
  if(!dragDepth)return
@@ -408,7 +575,7 @@ window.addEventListener('drop',async e=>{
  e.preventDefault()
  dragDepth=0
  const f=e.dataTransfer.files[0]
- if(!f||modal.open){paintDrop();return}
+ if(!f||(modal.open||settings.open)){paintDrop();return}
  loadingFile=f
  paintDrop()
  const opened=await loadFile(f)
@@ -438,7 +605,7 @@ function beginExport(filename,printing){
  $('#exportFile').title=filename
  $('#save').disabled=true
  exportBox.hidden=false
- reportExport(printing?'인쇄 준비 중':'문서 변환 중')
+ reportExport(printing?tr('인쇄 준비 중'):tr('문서 변환 중'))
 }
 function endExport(){
  $('#save').disabled=false
@@ -473,7 +640,7 @@ function describeFormats(){
  for(const button of modal.querySelectorAll('button:has(b)')){
   if(tableTypes.includes(button.querySelector('b').textContent))button.disabled=!count
  }
- $('#formatNote').textContent=(count?'표 '+count+'개 · Excel은 표별 시트, CSV와 TSV는 빈 줄로 구분합니다.':'표가 있는 문서에서 Excel, CSV, TSV를 사용할 수 있습니다.')+' JSON에는 원문과 표가 포함됩니다. 긴 문서는 이미지 여러 장을 ZIP으로 저장합니다. 이미지와 EPUB 출력 시 삽입 그림은 대체 텍스트로 표시됩니다. 문서 형식에 따라 일부 서식이 달라질 수 있습니다.'
+ $('#formatNote').textContent=(count?(language==='en'?'Tables: ': '표 ')+count+tr('개 · Excel은 표별 시트, CSV와 TSV는 빈 줄로 구분합니다.'):tr('표가 있는 문서에서 Excel, CSV, TSV를 사용할 수 있습니다.'))+tr(' JSON에는 원문과 표가 포함됩니다. 긴 문서는 이미지 여러 장을 ZIP으로 저장합니다. 이미지와 EPUB 출력 시 삽입 그림은 대체 텍스트로 표시됩니다. 문서 형식에 따라 일부 서식이 달라질 수 있습니다.')
 }
 function readTables(root){
  return [...root.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>cell.textContent.trim())))
@@ -498,10 +665,10 @@ async function workbook(tables){
  tables.forEach((rows,i)=>{
   const id=i+1,path='worksheets/sheet'+id+'.xml'
   overrides+='<Override PartName="/xl/'+path+'" ContentType="'+types+'worksheet+xml"/>'
-  sheets+='<sheet name="표 '+id+'" sheetId="'+id+'" r:id="r'+id+'"/>'
+  sheets+='<sheet name="'+tr('표 ')+id+'" sheetId="'+id+'" r:id="r'+id+'"/>'
   links+=relationship(id,'worksheet',path)
   const data=rows.map(row=>'<row>'+row.map(v=>{
-   if(v.length>32767)throw Error('Excel 셀 글자 수를 초과했습니다. CSV로 저장해 주세요.')
+   if(v.length>32767)throw Error(tr('Excel 셀 글자 수를 초과했습니다. CSV로 저장해 주세요.'))
    return '<c t="inlineStr"><is><t xml:space="preserve">'+escapeXML(v.replace(/_x[0-9a-f]{4}_/ig,m=>'_x005F_'+m.slice(1)))+'</t></is></c>'
   }).join('')+'</row>').join('')
   zip.file('xl/'+path,'<worksheet xmlns="'+sheet+'"><sheetFormatPr defaultColWidth="24" defaultRowHeight="18"/><sheetData>'+data+'</sheetData></worksheet>')
@@ -514,9 +681,9 @@ async function workbook(tables){
 async function pack(zip,completed=0){
  // Count each rendered page and the final archive as separate work units.
  const percent=value=>(completed*100+value)/(completed+1)
- reportExport('파일 압축 중',percent(0))
+ reportExport(tr('파일 압축 중'),percent(0))
  await paintExport()
- return zip.generateAsync({type:'uint8array',compression:'DEFLATE'},meta=>reportExport('파일 압축 중',percent(meta.percent)))
+ return zip.generateAsync({type:'uint8array',compression:'DEFLATE'},meta=>reportExport(tr('파일 압축 중'),percent(meta.percent)))
 }
 function richText(root){
  const encode=s=>s.replace(/[\\{}]|[^\x20-\x7e]/g,c=>{
@@ -548,7 +715,7 @@ function richText(root){
 function exportCopy(){
  const root=doc.cloneNode(true)
  root.removeAttribute('style')
- for(const img of root.querySelectorAll('img'))img.replaceWith(document.createTextNode(img.alt||'[이미지]'))
+ for(const img of root.querySelectorAll('img'))img.replaceWith(document.createTextNode(img.alt||tr('[이미지]')))
  return root
 }
 async function ebook(base){
@@ -559,14 +726,14 @@ async function ebook(base){
  for(const a of root.querySelectorAll('a')){a.removeAttribute('target');a.removeAttribute('rel')}
  const toc=[...root.querySelectorAll('h1,h2,h3')].map((h,i)=>{
   h.id='h'+i
-  return '<li><a href="book.xhtml#'+h.id+'">'+escapeXML(h.textContent||'제목')+'</a></li>'
+  return '<li><a href="book.xhtml#'+h.id+'">'+escapeXML(h.textContent||tr('제목'))+'</a></li>'
  }).join('')
  const page=body=>'<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="ko"><head><title>'+title+'</title><style>body{line-height:1.7}pre{white-space:pre-wrap}blockquote{margin:1em 0;padding-left:1em;border-left:3px solid #604bd6}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:.4em}</style></head><body>'+body+'</body></html>'
  zip.file('mimetype','application/epub+zip',{compression:'STORE'})
  zip.file('META-INF/container.xml','<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
  zip.file('package.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:language>ko</dc:language><meta property="dcterms:modified">'+date+'</meta></metadata><manifest><item id="book" href="book.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/></manifest><spine><itemref idref="book"/></spine></package>')
  zip.file('book.xhtml',page(serialize(root)))
- zip.file('nav.xhtml',page('<nav epub:type="toc"><h1>목차</h1><ol>'+(toc||'<li><a href="book.xhtml">'+title+'</a></li>')+'</ol></nav>'))
+ zip.file('nav.xhtml',page('<nav epub:type="toc"><h1>'+(language==='en'?'Contents':'목차')+'</h1><ol>'+(toc||'<li><a href="book.xhtml">'+title+'</a></li>')+'</ol></nav>'))
  return pack(zip)
 }
 async function imageExport(ext){
@@ -605,7 +772,7 @@ async function imageExport(ext){
  const zip=new Office.Zip()
  let start=0
  for(const [i,end] of ends.entries()){
-  const stage='이미지 생성 중 · '+(i+1)+' / '+ends.length
+  const stage=tr('이미지 생성 중 · ')+(i+1)+' / '+ends.length
   reportExport(stage,ends.length>1?100*i/(ends.length+1):null)
   await paintExport()
   const h=end-start
@@ -620,7 +787,7 @@ async function imageExport(ext){
   ctx.scale(2,2);ctx.drawImage(img,0,0)
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,.94))
   canvas.width=0
-  if(!blob||blob.type!==mime)throw Error('이미지를 생성할 수 없습니다.')
+  if(!blob||blob.type!==mime)throw Error(tr('이미지를 생성할 수 없습니다.'))
   const bytes=new Uint8Array(await blob.arrayBuffer())
   if(ends.length===1)return {content:bytes,ext}
   zip.file('page-'+String(i+1).padStart(3,'0')+ext,bytes,{compression:'STORE'})
@@ -633,7 +800,7 @@ async function imageExport(ext){
 initFormats()
 $('#save').onclick=()=>{render();describeFormats();modal.scrollTop=0;$('#base').value=name.replace(/\.[^.]+$/,'');modal.showModal()}
 $('#closeBtn').onclick=()=>modal.close()
-window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&['o','s'].includes(e.key.toLowerCase())){e.preventDefault();if(!modal.open)$(e.key.toLowerCase()==='o'?'#open':'#save').click()}}
+window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&['o','s'].includes(e.key.toLowerCase())){e.preventDefault();if(!(modal.open||settings.open))$(e.key.toLowerCase()==='o'?'#open':'#save').click()}}
 for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
  let ext=b.querySelector('b').textContent,base=$('#base').value.trim().replace(/[\\/:*?"<>|]/g,'_')
  if(!base){$('#base').focus();return}
@@ -643,7 +810,7 @@ for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
  beginExport(base+ext,ext==='.pdf')
  try{
  await paintExport()
- if(original!==src.value||originalName!==name)throw Error('문서가 변경되었습니다. 다시 내보내세요.')
+ if(original!==src.value||originalName!==name)throw Error(tr('문서가 변경되었습니다. 다시 내보내세요.'))
  render()
  if(ext==='.pdf'){
   const oldTitle=document.title
@@ -653,7 +820,7 @@ for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
  let content=src.value
  if(tableTypes.includes(ext)){
   const tables=readTables(doc)
-  if(!tables.length)throw Error('저장할 표가 없습니다.')
+  if(!tables.length)throw Error(tr('저장할 표가 없습니다.'))
   content=ext==='.xlsx'?await workbook(tables):delimited(tables,ext==='.csv'?',':'\t')
  }
  if(ext==='.rtf')content=richText(doc)
@@ -676,9 +843,9 @@ for(const b of modal.querySelectorAll('button:has(b)'))b.onclick=async()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([content],{type:content instanceof Uint8Array?'application/octet-stream':ext==='.html'?'text/html':'text/plain;charset=utf-8'}));a.download=base+ext
  $('#exportFile').textContent=$('#exportFile').title=a.download
- reportExport('파일 생성 완료',100)
+ reportExport(tr('파일 생성 완료'),100)
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
- }catch(e){exportBox.hidden=true;alert('저장 실패: '+e.message)}finally{endExport()}
+ }catch(e){exportBox.hidden=true;alert(tr('저장 실패: ')+e.message)}finally{endExport()}
 }
 // Snapshot the rendered article before any asynchronous work or file changes.
 async function styledHwpx(title){
@@ -690,7 +857,7 @@ async function styledHwpx(title){
  const zip=await Office.Zip.loadAsync(await Office.htmlToHwpx(skeleton,{title,creator:'Leaf'}))
  async function xml(path){
   const result=new DOMParser().parseFromString(await zip.file(path).async('string'),'application/xml')
-  if(result.querySelector('parsererror'))throw Error('한글 문서 구조 오류')
+  if(result.querySelector('parsererror'))throw Error(tr('한글 문서 구조 오류'))
   return result.documentElement
  }
  const header=await xml('Contents/header.xml'),section=await xml('Contents/section0.xml')
@@ -766,7 +933,7 @@ async function styledHwpx(title){
    if(n.nodeName==='IMG'){
     const pic=pictures[images.indexOf(n)]
     if(pic)run(st).append(pic)
-    else text(n.alt||'[이미지]',st)
+    else text(n.alt||tr('[이미지]'),st)
     return
    }
    const flag={STRONG:'bold',EM:'italic',A:'link',CODE:'mono',S:'strike'}[n.nodeName]
@@ -799,7 +966,7 @@ async function styledHwpx(title){
     lines.forEach((v,j)=>emit([document.createTextNode(v.replace(/\t/g,'    '))],{kind:textOnly?'':'code',mono:!textOnly,literal:true,first:j===0,last:j===lines.length-1}))
    }else if(n.matches('table')){
     const table=nativeTables[tables.indexOf(n)]
-    if(!table)throw Error('표 구조 변환 실패')
+    if(!table)throw Error(tr('표 구조 변환 실패'))
     const cells=all(table,'tc'),columns=n.rows[0].cells.length
     set(get(table,'sz'),{width:47700})
     set(get(table,'pos'),{treatAsChar:0})
@@ -831,17 +998,17 @@ async function readOffice(f){
  if(/\.(hwpx|docx)$/i.test(f.name)){
   const zip=await Office.Zip.loadAsync(bytes)
   const files=Object.values(zip.files)
-  if(files.length>4000||files.reduce((a,x)=>a+(x._data?.uncompressedSize||0),0)>100*1024*1024)throw Error('압축 해제 용량이 너무 큽니다.')
+  if(files.length>4000||files.reduce((a,x)=>a+(x._data?.uncompressedSize||0),0)>100*1024*1024)throw Error(tr('압축 해제 용량이 너무 큽니다.'))
   if(/\.hwpx$/i.test(f.name)){
    const reader=new Office.HwpxReader()
    await reader.loadFromArrayBuffer(bytes)
    return reader.extractMarkdown({embedImages:true})
   }
   const part=zip.file('word/document.xml')
-  if(!part)throw Error('Word 본문이 없습니다.')
+  if(!part)throw Error(tr('Word 본문이 없습니다.'))
   const xml=new DOMParser().parseFromString(await part.async('string'),'application/xml')
   const body=xml.getElementsByTagNameNS('*','body')[0]
-  if(!body||xml.querySelector('parsererror'))throw Error('Word 문서 구조 오류')
+  if(!body||xml.querySelector('parsererror'))throw Error(tr('Word 문서 구조 오류'))
   function para(p){
    const style=p.getElementsByTagNameNS('*','pStyle')[0]
    const level=style?.getAttributeNS(W,'val')?.match(/^(?:Heading|제목)\s*([1-6])$/i)
@@ -879,6 +1046,8 @@ async function word(){
  return pack(zip)
 }
 
+bindLabels()
+applyLanguage()
 $('#browse').onclick=()=>$('#open').click()
 render()
 if(window.chrome?.webview){

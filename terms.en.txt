@@ -1,0 +1,12 @@
+Leaf Document Viewer — Usage and Distribution
+
+This installer is intended for personal use and free sharing with friends. When sharing, provide the original installer with copyright and license notices intact.
+
+Setup installs the app and shortcuts for the current user. Leaf is added to Open With for supported files. Your default apps are preserved. Reinstalling in the same folder replaces the program files.
+
+Keep the original documents. Formatting and images may change during conversion. Documents containing external images may contact the corresponding servers.
+
+Bundled components are subject to their own licenses. Review the notices and terms below before accepting and continuing with setup.
+
+This product was developed with reference to Hancom’s published HWP (.hwp) file format documentation.
+본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.

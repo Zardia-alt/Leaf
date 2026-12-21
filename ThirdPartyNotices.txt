@@ -1,4 +1,4 @@
-﻿Leaf 1.7.3 | Third-party notices | JSZip used under MIT
+﻿Leaf 1.8.0 | Third-party notices | JSZip used under MIT
 
 @nodable/entities 3.1.0 MIT
 MIT License

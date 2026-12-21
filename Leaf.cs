@@ -5,12 +5,21 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
-[assembly:System.Reflection.AssemblyVersion("1.7.3.0")]
+[assembly:System.Reflection.AssemblyVersion("1.8.0.0")]
 [assembly:System.Reflection.AssemblyProduct("Leaf")]
 [assembly:System.Reflection.AssemblyTitle("Leaf 문서 뷰어")]
 class Leaf : Form {
  readonly WebView2 web=new WebView2();
- bool dirty;
+ bool dirty, english;
+ string Local(string ko,string en){return english?en:ko;}
+ void SetLanguage(bool useEnglish){
+  try{
+   Registry.SetValue(WindowKey,"Language",useEnglish?"1033":"1042");
+   english=useEnglish;
+  }catch(Exception ex){
+   MessageBox.Show(this,Local("언어 설정을 저장하지 못했습니다.","Could not save the language preference.")+"\n"+ex.Message,"Leaf");
+  }
+ }
  const string WindowKey=@"HKEY_CURRENT_USER\Software\LeafMarkdownViewer\Preferences";
  bool wasMaximized;
  static Rectangle Fit(Rectangle bounds,Rectangle area){
@@ -47,35 +56,39 @@ class Leaf : Form {
  }
 
  Leaf(string[] args){
+  try{english=Convert.ToString(Registry.GetValue(WindowKey,"Language",""))=="1033";}
+  catch(Exception ex){System.Diagnostics.Trace.TraceWarning("Leaf language: "+ex.Message);}
   Text="Leaf";RestoreWindow();
   Resize+=(s,e)=>{if(WindowState!=FormWindowState.Minimized)wasMaximized=WindowState==FormWindowState.Maximized;};
   FormClosed+=(s,e)=>SaveWindow();
   Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   web.Dock=DockStyle.Fill;Controls.Add(web);
-  FormClosing+=(s,e)=>{if(dirty && MessageBox.Show(this,"저장하지 않은 변경 사항을 버리고 종료할까요?","Leaf",MessageBoxButtons.YesNo)!=DialogResult.Yes)e.Cancel=true;};
+  FormClosing+=(s,e)=>{if(dirty && MessageBox.Show(this,Local("저장하지 않은 변경 사항을 버리고 종료할까요?","Discard unsaved changes and quit?"),"Leaf",MessageBoxButtons.YesNo)!=DialogResult.Yes)e.Cancel=true;};
   Shown+=async delegate {
    try{
     var folder=AppDomain.CurrentDomain.BaseDirectory;
     var uri=new Uri(Path.Combine(folder,"Leaf.html"));
-    if(!File.Exists(uri.LocalPath))throw new IOException("Leaf.html 파일이 없습니다.");
+    if(!File.Exists(uri.LocalPath))throw new IOException(Local("Leaf.html 파일이 없습니다.","Leaf.html is missing."));
     var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LeafMarkdownViewer","WebData"));
     await web.EnsureCoreWebView2Async(env);
     var core=web.CoreWebView2;
+    await core.AddScriptToExecuteOnDocumentCreatedAsync("window.leafLanguage='"+(english?"en":"ko")+"';");
     core.NavigationStarting+=(s,e)=>{if(e.Uri!=uri.AbsoluteUri||dirty)e.Cancel=true;};
     core.DocumentTitleChanged+=(s,e)=>Text=core.DocumentTitle;
     core.WebMessageReceived+=(s,e)=>{
      if(e.Source!=uri.AbsoluteUri)return;
      string status=e.TryGetWebMessageAsString();
+     if(status=="lang:ko"||status=="lang:en"){SetLanguage(status=="lang:en");return;}
      if(status=="dirty"||status=="clean"){dirty=status=="dirty";return;}
      if(status!="ready"||args.Length==0)return;
      try{
       var file=new FileInfo(args[0]);
-      if(file.Length>33554432)throw new IOException("32MB 이하 파일만 지원합니다.");
+      if(file.Length>33554432)throw new IOException(Local("32MB 이하 파일만 지원합니다.","The file size limit is 32 MB."));
       core.PostWebMessageAsString(file.Name+"\n"+Convert.ToBase64String(File.ReadAllBytes(file.FullName)));
-     }catch(Exception ex){MessageBox.Show(this,ex.Message,"문서 열기 실패");}
+     }catch(Exception ex){MessageBox.Show(this,ex.Message,Local("문서 열기 실패","Could not open document"));}
     };
     core.Navigate(uri.AbsoluteUri);
-   }catch(Exception ex){MessageBox.Show(this,"Microsoft Edge WebView2 Runtime과 설치 파일을 확인하세요.\n"+ex.Message,"Leaf");Close();}
+   }catch(Exception ex){MessageBox.Show(this,Local("Microsoft Edge WebView2 Runtime과 설치 파일을 확인하세요.\n","Check the Microsoft Edge WebView2 Runtime and installation files.\n")+ex.Message,"Leaf");Close();}
   };
  }
  [STAThread] static void Main(string[] args){Application.EnableVisualStyles();Application.Run(new Leaf(args));}
